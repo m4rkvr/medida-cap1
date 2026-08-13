@@ -1,0 +1,9 @@
+# macOS
+.DS_Store
+
+# Permisos de Claude Code, propios de esta máquina
+.claude/settings.local.json
+
+# Nada más: vendor/ SÍ se versiona (MathJax y el cliente de Supabase van
+# dentro a propósito, para que la app funcione sin conexión), y las claves
+# de js/config.js son públicas por diseño — lo que protege los datos es RLS.

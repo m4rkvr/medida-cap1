@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Medida · Cap. 1</title>
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/notion.css">
+<link rel="stylesheet" href="css/game.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📐</text></svg>">
+</head>
+<body>
+
+<div id="boot">
+  <div class="boot-chip">📐</div>
+  <div class="boot-text">Barajando cubos diádicos…</div>
+</div>
+
+<header id="hud">
+  <button id="navToggle" class="hud-icon" title="Menú (m)">☰</button>
+
+  <a class="hud-brand" href="#/">
+    <span class="hud-brand-mark">📐</span>
+    <span class="hud-brand-text"><em>Medida</em></span>
+  </a>
+
+  <div class="hud-spacer"></div>
+
+  <div class="hud-stat" id="hudStreak" title="Racha diaria">
+    <span class="hud-stat-icon">🔥</span>
+    <span class="hud-stat-val" data-streak>0</span>
+  </div>
+
+  <div class="hud-stat hud-chips" id="hudChips" title="Yenes · se ganan resolviendo">
+    <span class="hud-stat-icon">💴</span>
+    <span class="hud-stat-val" data-chips>0</span>
+  </div>
+
+  <div class="hud-level" id="hudLevel" title="Rango y experiencia">
+    <div class="hud-level-top">
+      <span class="hud-level-rank" data-rank>Novato de conjuntos</span>
+      <span class="hud-level-num" data-level>1</span>
+    </div>
+    <div class="hud-xpbar"><i data-xpfill style="width:0%"></i></div>
+  </div>
+
+  <button id="muteBtn" class="hud-icon" title="Silenciar (s)">🔊</button>
+</header>
+
+<div id="app">
+  <nav id="sidebar" aria-label="Navegación del capítulo"></nav>
+  <div id="scrim"></div>
+  <main id="view" tabindex="-1"></main>
+</div>
+
+<div id="fxlayer" aria-hidden="true"></div>
+<div id="toasts" aria-live="polite"></div>
+
+<script>
+  window.MathJax = {
+    tex: {
+      inlineMath: [['$', '$']],
+      displayMath: [['$$', '$$']],
+      processEscapes: true,
+      macros: {
+        R: '\\mathbb{R}', N: '\\mathbb{N}', Q: '\\mathbb{Q}', Z: '\\mathbb{Z}',
+        me: 'm_*', ms: 'm_{*}', abs: ['\\left|#1\\right|', 1],
+        Ncal: '\\mathcal{N}', Ccal: '\\mathcal{C}', Ocal: '\\mathcal{O}',
+        Gd: 'G_\\delta', Fs: 'F_\\sigma'
+      }
+    },
+    svg: { fontCache: 'global', scale: 1.02 },
+    options: { enableMenu: false, renderActions: { addMenu: [] } },
+    startup: { typeset: false }
+  };
+</script>
+<script src="vendor/tex-svg.js" id="MathJax-script" async></script>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
