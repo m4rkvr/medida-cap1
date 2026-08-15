@@ -11,6 +11,80 @@ import { SECCIONES } from '../../content/index.js';
 import { EJERCICIOS, PROBLEMAS } from '../../content/ejercicios.js';
 import { MATERIALES, TOTALES, BARAJA } from '../bombo.js';
 import { PRUEBAS } from '../../content/pruebas.js';
+import { examenVigente, faltaPara } from '../../content/examen.js';
+import { codificar } from '../bombo.js';
+
+/* ------------------------------------------------------------ cuenta atrás */
+
+/** Los cuatro cuadrantes del reloj. Se repintan solos cada segundo. */
+function relojHTML(f) {
+  const casilla = (n, etq) => `
+    <div class="cd-casilla">
+      <b data-cd="${etq}">${String(n).padStart(2, '0')}</b>
+      <span>${etq}</span>
+    </div>`;
+  return casilla(f.dias, 'días') + casilla(f.horas, 'horas') +
+         casilla(f.minutos, 'min') + casilla(f.segundos, 'seg');
+}
+
+/**
+ * Pinta la tira de la prueba que viene, si hay alguna.
+ *
+ * El reloj se actualiza en su sitio —solo los cuatro números— en vez de
+ * volver a pintar el bloque entero: así no parpadea, y el enlace de al lado
+ * se puede pulsar sin que se lo lleve por delante un repintado a mitad de
+ * clic. El intervalo se apaga solo cuando la tira sale del DOM.
+ */
+function pintarExamen(host) {
+  const caja = host.querySelector('[data-examen]');
+  if (!caja) return;
+
+  const ex = examenVigente();
+  if (!ex) { caja.remove(); return; }
+
+  // Bombo: todo lo del capítulo, que es lo que entra en la interrogación.
+  const rutaRepaso = '#/ruleta?b=' + encodeURIComponent(codificar({
+    m: ['esc', 'enu', 'tar'], s: null, d: null, t: null, e: null
+  }));
+
+  if (ex.falta.fase === 'durante') {
+    caja.className = 'cd-tira durante';
+    caja.innerHTML = `
+      <div class="cd-ico">✍️</div>
+      <div class="cd-txt">
+        <b>${ex.nombre} en curso</b>
+        <span>Suerte. Nos vemos al otro lado.</span>
+      </div>`;
+    return;
+  }
+
+  caja.className = 'cd-tira';
+  caja.innerHTML = `
+    <div class="cd-ico">⏳</div>
+    <div class="cd-txt">
+      <b>${ex.nombre}</b>
+      <span>${ex.etiqueta} · ${ex.zona}</span>
+    </div>
+    <div class="cd-reloj" data-reloj>${relojHTML(ex.falta)}</div>
+    <a class="btn gold" href="${rutaRepaso}">🎲 Repasar ahora</a>`;
+
+  const reloj = caja.querySelector('[data-reloj]');
+  const tic = setInterval(() => {
+    // La tira se va con la vista: sin esto el intervalo seguiría vivo
+    // escribiendo en nodos que ya no están en ninguna página.
+    if (!document.body.contains(caja)) { clearInterval(tic); return; }
+
+    const f = faltaPara(ex.cuando);
+    if (!f || f.fase !== 'antes') { clearInterval(tic); pintarExamen(host); return; }
+
+    for (const [clave, valor] of [['días', f.dias], ['horas', f.horas],
+                                  ['min', f.minutos], ['seg', f.segundos]]) {
+      const el = reloj.querySelector(`[data-cd="${clave}"]`);
+      const txt = String(valor).padStart(2, '0');
+      if (el && el.textContent !== txt) el.textContent = txt;
+    }
+  }, 1000);
+}
 
 export function vistaPortada(host) {
   const totalEj = EJERCICIOS.length + PROBLEMAS.length;
@@ -29,6 +103,8 @@ export function vistaPortada(host) {
 
   host.innerHTML = `
   <div class="pagina portada">
+
+    <div data-examen></div>
 
     <header class="pt-hero">
       <div class="pt-hero-ico">📐</div>
@@ -130,5 +206,6 @@ export function vistaPortada(host) {
 
   </div>`;
 
+  pintarExamen(host);
   tipografiar([host]);
 }

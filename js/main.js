@@ -11,6 +11,7 @@ import { EJERCICIOS, PROBLEMAS } from '../content/ejercicios.js';
 import { PRUEBAS } from '../content/pruebas.js';
 import { TOTAL_TRUCOS } from '../content/trucos.js';
 import { BARAJA, TOTALES, filtrar, decodificar } from './bombo.js';
+import { examenVigente } from '../content/examen.js';
 import { aplicarTema } from './temas.js';
 
 import { vistaPortada } from './views/portada.js';
@@ -79,7 +80,20 @@ function pintarSidebar() {
       <span class="side-txt">${pr.titulo} · ${pr.anio}</span>
     </a>`).join('');
 
+  /* La cuenta atrás, en corto. Aquí solo días y horas: los segundos
+     corriendo en la barra lateral serían ruido en todas las páginas. */
+  const ex = examenVigente();
+  const avisoExamen = !ex ? '' : ex.falta.fase === 'durante'
+    ? `<a class="side-examen ahora" href="#/"><b>${ex.nombre}</b><span>en curso · suerte</span></a>`
+    : `<a class="side-examen" href="#/">
+         <b>${ex.falta.dias > 0 ? `Faltan ${ex.falta.dias} día${ex.falta.dias === 1 ? '' : 's'}`
+                                : `Faltan ${ex.falta.horas} h`}</b>
+         <span>${ex.nombre} · ${ex.etiqueta}</span>
+       </a>`;
+
   cont.innerHTML = `
+    ${avisoExamen}
+
     <div class="side-group">
       <div class="side-label">Practicar</div>
       <a class="side-link destacado" href="#/ruleta" data-ruta="#/ruleta">
@@ -318,6 +332,11 @@ function arrancar() {
   capaInteraccion();               // registra su propio router.onCambio
   router.iniciar();
   pintarHUD();
+
+  /* La barra lateral se pinta una vez, así que su "faltan N días" se
+     quedaría congelado en una pestaña abierta toda la noche. Repintarla
+     cada hora basta: ahí solo se enseñan días y horas. */
+  if (examenVigente()) setInterval(pintarSidebar, 3600 * 1000);
 
   setTimeout(() => document.getElementById('boot').classList.add('gone'), 260);
 }

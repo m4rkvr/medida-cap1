@@ -1158,3 +1158,75 @@
   .carta { padding: 20px 16px; }
   .carta-pregunta { font-size: 17px; }
 }
+
+/* ============================================================
+   CUENTA ATRÁS DE LA PRUEBA
+
+   La tira de la portada y la línea de la barra lateral. Todo sale de
+   content/examen.js: si se pone EXAMEN a null, esto no se pinta.
+   ============================================================ */
+
+.cd-tira {
+  display: flex; align-items: center; gap: 18px; flex-wrap: wrap;
+  padding: 16px 20px;
+  margin-bottom: 26px;
+  border-radius: var(--radius);
+  background: linear-gradient(120deg, rgba(255,77,109,.14), var(--surface) 62%);
+  border: 1px solid rgba(255,77,109,.34);
+}
+.cd-tira.durante {
+  background: linear-gradient(120deg, rgba(62,224,165,.14), var(--surface) 62%);
+  border-color: rgba(62,224,165,.34);
+}
+.cd-ico { font-size: 30px; line-height: 1; flex: 0 0 auto; }
+.cd-txt { display: flex; flex-direction: column; min-width: 0; }
+.cd-txt b { font-size: 16px; }
+.cd-txt span { font-size: 13px; color: var(--text-3); }
+
+.cd-reloj { display: flex; gap: 8px; margin-left: auto; }
+.cd-casilla {
+  display: flex; flex-direction: column; align-items: center;
+  min-width: 52px;
+  padding: 6px 8px;
+  border-radius: var(--radius-sm);
+  background: rgba(0,0,0,.28);
+}
+.cd-casilla b {
+  font-size: 22px; font-weight: 800; line-height: 1.1;
+  /* Sin ancho tabular, los digitos bailan cada segundo y marea */
+  font-variant-numeric: tabular-nums;
+  color: var(--gold);
+}
+.cd-casilla span {
+  font-size: 10px; letter-spacing: .1em; text-transform: uppercase;
+  color: var(--text-3);
+}
+
+/* La versión de la barra lateral: sin segundos, que ahí serían ruido */
+.side-examen {
+  display: flex; flex-direction: column; gap: 1px;
+  margin: 0 6px 16px;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  background: linear-gradient(120deg, rgba(255,77,109,.14), var(--surface-2) 70%);
+  border: 1px solid rgba(255,77,109,.3);
+  color: var(--text);
+  text-decoration: none;
+  transition: border-color .15s, transform .15s var(--ease);
+}
+.side-examen:hover {
+  text-decoration: none;
+  border-color: rgba(255,77,109,.6);
+  transform: translateY(-1px);
+}
+.side-examen b { font-size: 14px; color: var(--gold-soft); }
+.side-examen span { font-size: 11.5px; color: var(--text-3); line-height: 1.35; }
+.side-examen.ahora {
+  background: linear-gradient(120deg, rgba(62,224,165,.14), var(--surface-2) 70%);
+  border-color: rgba(62,224,165,.35);
+}
+
+@media (max-width: 720px) {
+  .cd-reloj { margin-left: 0; width: 100%; }
+  .cd-casilla { flex: 1; }
+}

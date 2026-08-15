@@ -103,6 +103,54 @@ SECCIONES.forEach(function(s) { s.bloques.forEach(function(b) {
   if (b.t === 'thm') chk(etiquetaCorta(b.id).length > 2, "etiqueta rara: " + b.id);
 }); });
 
+
+/* ---------------------------------------------------------- la prueba que viene */
+
+if (typeof EXAMEN !== 'undefined' && EXAMEN) {
+  var tEx = new Date(EXAMEN.cuando).getTime();
+  chk(isFinite(tEx), "la fecha del examen no se puede leer: " + EXAMEN.cuando);
+
+  // El desfase horario EXPLICITO es lo que hace que la cuenta atras salga igual
+  // en Santiago que en Madrid. Sin el, cada navegador la lee en SU zona.
+  chk(/[+-]\d{2}:\d{2}$/.test(EXAMEN.cuando),
+      "la fecha del examen no lleva desfase horario: " + EXAMEN.cuando);
+  chk(!!EXAMEN.nombre && !!EXAMEN.etiqueta, "al examen le falta nombre o etiqueta");
+
+  // La etiqueta que se ensena tiene que decir la misma hora que la fecha real:
+  // es facil cambiar una y olvidarse de la otra.
+  var hhEx = EXAMEN.cuando.slice(11, 16);
+  chk(EXAMEN.etiqueta.indexOf(hhEx) !== -1,
+      "la etiqueta dice '" + EXAMEN.etiqueta + "' pero la fecha es a las " + hhEx);
+
+  // Las tres fases, con relojes falsos
+  var exAntes   = faltaPara(EXAMEN.cuando, tEx - 90000);
+  var exDurante = faltaPara(EXAMEN.cuando, tEx + 60000);
+  var exDespues = faltaPara(EXAMEN.cuando, tEx + 86400000);
+  chk(exAntes.fase === 'antes',     "fase antes: " + exAntes.fase);
+  chk(exDurante.fase === 'durante', "fase durante: " + exDurante.fase);
+  chk(exDespues.fase === 'despues', "fase despues: " + exDespues.fase);
+
+  chk(exAntes.minutos === 1 && exAntes.segundos === 30,
+      "descomposicion mal: " + exAntes.minutos + "m" + exAntes.segundos + "s");
+
+  var exDos = faltaPara(EXAMEN.cuando, tEx - (2 * 86400000 + 3 * 3600000 + 4 * 60000));
+  chk(exDos.dias === 2 && exDos.horas === 3 && exDos.minutos === 4,
+      "descomposicion de dias mal: " + [exDos.dias, exDos.horas, exDos.minutos].join('/'));
+
+  // Nunca numeros negativos en pantalla, pase lo que pase con el reloj de quien mira
+  chk(exDespues.dias >= 0 && exDespues.horas >= 0 &&
+      exDespues.minutos >= 0 && exDespues.segundos >= 0,
+      "la cuenta atras se va a negativo pasada la fecha");
+
+  // Pasada la prueba deja de anunciarse sola: la pagina no se queda rancia
+  chk(examenVigente(tEx - 1000) !== null, "no anuncia el examen justo antes");
+  chk(examenVigente(tEx + 60000) !== null, "no anuncia el examen mientras ocurre");
+  chk(examenVigente(tEx + 86400000) === null, "sigue anunciando el examen al dia siguiente");
+
+  // Una fecha rota no puede tumbar la portada
+  chk(faltaPara('esto-no-es-una-fecha') === null, "una fecha invalida deberia dar null");
+}
+
 return JSON.stringify({
   secciones: SECCIONES.length, bloques: totalBloques, teoremas: thms, definiciones: defs,
   ejercicios: EJERCICIOS.length, problemas: PROBLEMAS.length,

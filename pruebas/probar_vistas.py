@@ -130,7 +130,7 @@ ORDEN = [
     'content/s3-medibles.js', 'content/s4-funciones-medibles.js',
     'content/s5-brunn-minkowski.js', 'content/index.js',
     'content/ejercicios.js', 'content/cards.js', 'content/miniejercicios.js',
-    'content/trucos.js', 'content/pruebas.js',
+    'content/trucos.js', 'content/pruebas.js', 'content/examen.js',
     'js/estado.js', 'js/math.js', 'js/audio.js', 'js/fx.js', 'js/router.js',
     'js/temas.js', 'js/bombo.js',
     'js/viz/cantor.js', 'js/viz/cubos.js', 'js/viz/egorov.js',

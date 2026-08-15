@@ -2685,6 +2685,74 @@ function cartasDeMazo(mazo) {
 }
 
 ;
+/* ============================================================
+   content/examen.js — la prueba que viene
+
+   Un solo sitio donde cambiar la fecha, y funciones puras para
+   calcular lo que falta. Cuando la prueba pase, o se actualiza la
+   fecha a la siguiente o se pone `EXAMEN = null` y la cuenta atrás
+   desaparece de toda la app sin tocar ninguna vista.
+   ============================================================ */
+
+/**
+ * `cuando` lleva el desfase horario ESCRITO A MANO, y es lo único
+ * delicado de este archivo.
+ *
+ * Si se pusiera '2026-09-03T17:30' a secas, cada navegador lo leería en
+ * SU zona horaria: a un compañero conectado desde Europa le faltarían
+ * seis horas de menos, y a quien tenga el reloj del portátil mal puesto,
+ * cualquier cosa. Con el desfase explícito la fecha es un instante
+ * absoluto y la cuenta atrás sale igual en todas partes.
+ *
+ * Chile está en UTC−4 el 3 de septiembre de 2026: el horario de verano
+ * de ese año entra el día 6. Si se cambia la fecha a otra, hay que
+ * comprobar el desfase — entre septiembre y abril Chile va en UTC−3.
+ */
+const EXAMEN = {
+  nombre: 'Interrogación 1',
+  cuando: '2026-09-03T17:30:00-04:00',
+  etiqueta: 'jueves 3 de septiembre, 17:30',
+  zona: 'hora de Chile'
+};
+
+/** Cuánto dura la prueba, para saber cuándo dejar de anunciarla. */
+const DURACION_MS = 3 * 60 * 60 * 1000;
+
+/**
+ * Lo que falta para una fecha ISO.
+ * Devuelve `{ ms, dias, horas, minutos, segundos, fase }`, donde `fase` es
+ * 'antes' | 'durante' | 'despues'. Es pura: se le puede pasar un `ahora`
+ * cualquiera, que es lo que la hace comprobable sin esperar a septiembre.
+ */
+function faltaPara(iso, ahora = Date.now()) {
+  const objetivo = new Date(iso).getTime();
+  if (!Number.isFinite(objetivo)) return null;
+
+  const ms = objetivo - ahora;
+  const fase = ms > 0 ? 'antes'
+             : ms > -DURACION_MS ? 'durante'
+             : 'despues';
+
+  const t = Math.max(0, ms);
+  return {
+    ms,
+    fase,
+    dias:     Math.floor(t / 86400000),
+    horas:    Math.floor(t / 3600000) % 24,
+    minutos:  Math.floor(t / 60000) % 60,
+    segundos: Math.floor(t / 1000) % 60
+  };
+}
+
+/** El examen que hay que anunciar ahora mismo, o null si no hay ninguno. */
+function examenVigente(ahora = Date.now()) {
+  if (!EXAMEN) return null;
+  const f = faltaPara(EXAMEN.cuando, ahora);
+  if (!f || f.fase === 'despues') return null;
+  return { ...EXAMEN, falta: f };
+}
+
+;
 var fallos = [];
 function chk(c, m) { if (!c) fallos.push(m); }
 
@@ -2789,6 +2857,54 @@ chk(g.aristas.length > 15, "pocas aristas: " + g.aristas.length);
 SECCIONES.forEach(function(s) { s.bloques.forEach(function(b) {
   if (b.t === 'thm') chk(etiquetaCorta(b.id).length > 2, "etiqueta rara: " + b.id);
 }); });
+
+
+/* ---------------------------------------------------------- la prueba que viene */
+
+if (typeof EXAMEN !== 'undefined' && EXAMEN) {
+  var tEx = new Date(EXAMEN.cuando).getTime();
+  chk(isFinite(tEx), "la fecha del examen no se puede leer: " + EXAMEN.cuando);
+
+  // El desfase horario EXPLICITO es lo que hace que la cuenta atras salga igual
+  // en Santiago que en Madrid. Sin el, cada navegador la lee en SU zona.
+  chk(/[+-]\d{2}:\d{2}$/.test(EXAMEN.cuando),
+      "la fecha del examen no lleva desfase horario: " + EXAMEN.cuando);
+  chk(!!EXAMEN.nombre && !!EXAMEN.etiqueta, "al examen le falta nombre o etiqueta");
+
+  // La etiqueta que se ensena tiene que decir la misma hora que la fecha real:
+  // es facil cambiar una y olvidarse de la otra.
+  var hhEx = EXAMEN.cuando.slice(11, 16);
+  chk(EXAMEN.etiqueta.indexOf(hhEx) !== -1,
+      "la etiqueta dice '" + EXAMEN.etiqueta + "' pero la fecha es a las " + hhEx);
+
+  // Las tres fases, con relojes falsos
+  var exAntes   = faltaPara(EXAMEN.cuando, tEx - 90000);
+  var exDurante = faltaPara(EXAMEN.cuando, tEx + 60000);
+  var exDespues = faltaPara(EXAMEN.cuando, tEx + 86400000);
+  chk(exAntes.fase === 'antes',     "fase antes: " + exAntes.fase);
+  chk(exDurante.fase === 'durante', "fase durante: " + exDurante.fase);
+  chk(exDespues.fase === 'despues', "fase despues: " + exDespues.fase);
+
+  chk(exAntes.minutos === 1 && exAntes.segundos === 30,
+      "descomposicion mal: " + exAntes.minutos + "m" + exAntes.segundos + "s");
+
+  var exDos = faltaPara(EXAMEN.cuando, tEx - (2 * 86400000 + 3 * 3600000 + 4 * 60000));
+  chk(exDos.dias === 2 && exDos.horas === 3 && exDos.minutos === 4,
+      "descomposicion de dias mal: " + [exDos.dias, exDos.horas, exDos.minutos].join('/'));
+
+  // Nunca numeros negativos en pantalla, pase lo que pase con el reloj de quien mira
+  chk(exDespues.dias >= 0 && exDespues.horas >= 0 &&
+      exDespues.minutos >= 0 && exDespues.segundos >= 0,
+      "la cuenta atras se va a negativo pasada la fecha");
+
+  // Pasada la prueba deja de anunciarse sola: la pagina no se queda rancia
+  chk(examenVigente(tEx - 1000) !== null, "no anuncia el examen justo antes");
+  chk(examenVigente(tEx + 60000) !== null, "no anuncia el examen mientras ocurre");
+  chk(examenVigente(tEx + 86400000) === null, "sigue anunciando el examen al dia siguiente");
+
+  // Una fecha rota no puede tumbar la portada
+  chk(faltaPara('esto-no-es-una-fecha') === null, "una fecha invalida deberia dar null");
+}
 
 return JSON.stringify({
   secciones: SECCIONES.length, bloques: totalBloques, teoremas: thms, definiciones: defs,
