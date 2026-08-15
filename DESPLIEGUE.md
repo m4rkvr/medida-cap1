@@ -1,9 +1,13 @@
 # Publicar esta página en internet
 
 Guía completa, de la carpeta que tienes ahora a una URL que puedes pasarle a
-quien quieras. El camino recomendado es **GitHub Pages** (gratis, ya hay un
-repositorio git en esta carpeta) y está explicado paso a paso. Al final hay
-alternativas sin git y notas para servidor propio.
+quien quieras.
+
+El repositorio es **privado** (<https://github.com/m4rkvr/medida-cap1>), y eso
+descarta GitHub Pages en el plan gratuito. El camino recomendado es por tanto
+**Cloudflare Pages**, que sí despliega desde repos privados sin pagar nada, y
+está explicado paso a paso en §3. Después hay alternativas y notas para servidor
+propio.
 
 ---
 
@@ -58,18 +62,29 @@ vendor/         MathJax
 .nojekyll       (ver más abajo — obligatorio en GitHub Pages)
 ```
 
-**No se sube** (ya está en `.gitignore` o se excluye a mano):
+**No se publica** (`build.sh` lo deja fuera de `dist/`):
 
 ```
 pruebas/        las suites de prueba, solo sirven en tu Mac
 start.command   el servidor local de desarrollo
-.claude/        configuración de tu editor
-*.pdf           los PDF del libro y de las pruebas, de la carpeta de arriba
+build.sh        este mismo script
+README.md       la documentación del proyecto
+DESPLIEGUE.md   este documento
 ```
 
-Subir `pruebas/` y `start.command` no rompe nada —son inofensivos— pero son
-~800 KB de cosas que ningún visitante va a usar. Ver §3.4 si quieres excluirlos
-del repositorio publicado.
+Todo eso **sí está en el repositorio** —es parte del proyecto— pero no llega al
+sitio publicado. Importa porque el repositorio es privado y el sitio no lo es:
+sin ese filtro, `/pruebas/prueba_bombo.js` sería descargable por cualquiera que
+adivinara la ruta.
+
+Y esto nunca entra en el repositorio (está en `.gitignore`):
+
+```
+.claude/        configuración de tu editor
+pruebas/bundle*.js   empaquetados que generan las pruebas al vuelo
+dist/           lo que produce build.sh
+*.pdf           los PDF del libro, en la carpeta de arriba
+```
 
 ### `.nojekyll`
 
@@ -86,99 +101,85 @@ Es el fallo más común al publicar en Pages y da un error desconcertante
 
 ---
 
-## 3. Camino recomendado: GitHub Pages
+## 3. Camino recomendado: Cloudflare Pages
 
-Gratis, sin límite de tráfico razonable, HTTPS incluido, y actualizar es
-`git push`.
+**Es el que funciona con el repositorio privado.** Gratis, despliega desde repos
+privados de GitHub, HTTPS incluido, y se actualiza solo con cada `git push`.
 
-### 3.1 Comprueba el repositorio local
+> **Por qué no GitHub Pages.** Pages solo funciona con repositorios **públicos**
+> en el plan gratuito de GitHub. Con un repo privado la API responde
+> `Your current plan does not support GitHub Pages for this repository` y hace
+> falta GitHub Pro (~4 USD/mes). Cloudflare Pages no tiene esa limitación.
+> Ver §4 si algún día el repo pasa a público.
 
-Ya hay un repo git en esta carpeta, con dos commits y **sin remoto**:
+### 3.1 Sube el código a GitHub (ya hecho)
 
-```bash
-cd ~/Desktop/uni/teoria_de_integracion/casino-medida
-git status
-git log --oneline
+El repositorio privado está creado y subido:
+
+```
+https://github.com/m4rkvr/medida-cap1
 ```
 
-Confirma primero los cambios que tengas sin guardar:
+Si partes de cero en otra máquina:
 
 ```bash
-git add -A
-git commit -m "Version publica: sin cuentas, sin progreso, ruleta configurable"
-```
-
-### 3.2 Crea el repositorio en GitHub
-
-**Con la web** (no hace falta instalar nada):
-
-1. Entra en <https://github.com/new>.
-2. Nombre: `medida-cap1` (o el que quieras — saldrá en la URL).
-3. **Público**. Pages es gratis en repos públicos.
-4. **No** marques «Add a README», «Add .gitignore» ni licencia: ya tienes
-   contenido y un repo vacío evita un conflicto de historias.
-5. Pulsa *Create repository*.
-
-**O con `gh`**, si lo tienes instalado:
-
-```bash
-gh repo create medida-cap1 --public --source=. --remote=origin
-```
-
-### 3.3 Sube el código
-
-Sustituye `TU-USUARIO` por tu nombre de usuario de GitHub:
-
-```bash
-git remote add origin https://github.com/TU-USUARIO/medida-cap1.git
+gh repo create medida-cap1 --private --source=. --remote=origin
 git branch -M main
 git push -u origin main
 ```
 
-La primera vez GitHub pedirá autenticación. **No es tu contraseña**: hace falta
-un *personal access token*. Si no tienes uno, el camino más cómodo es instalar
-GitHub CLI y ejecutar `gh auth login`, que lo gestiona solo:
+### 3.2 Conecta Cloudflare con GitHub
 
-```bash
-brew install gh      # si no lo tienes
-gh auth login
+Esta parte hay que hacerla en el navegador: Cloudflare pide permiso a GitHub por
+OAuth y eso no se puede automatizar desde la terminal.
+
+1. Entra en <https://dash.cloudflare.com/> y crea una cuenta si no la tienes
+   (gratis, no pide tarjeta).
+2. En el menú de la izquierda: **Workers & Pages** → botón **Create** →
+   pestaña **Pages** → **Connect to Git**.
+3. Pulsa **Connect GitHub**. Se abre GitHub y te pregunta a qué repositorios das
+   acceso: elige **Only select repositories** y marca **`medida-cap1`**.
+   No hace falta darle acceso a toda tu cuenta.
+4. De vuelta en Cloudflare, selecciona el repositorio `medida-cap1` y pulsa
+   **Begin setup**.
+
+### 3.3 La configuración del build
+
+Es la única pantalla donde te puedes equivocar. Rellena así:
+
+| Campo | Valor |
+|---|---|
+| **Project name** | `medida-cap1` (sale en la URL) |
+| **Production branch** | `main` |
+| **Framework preset** | **None** |
+| **Build command** | `bash build.sh` |
+| **Build output directory** | `dist` |
+
+No toques las variables de entorno. Pulsa **Save and Deploy**.
+
+**Qué hace `build.sh`.** Está en la raíz del repositorio y es un copiar y pegar de
+cinco líneas: mete en `dist/` solo lo que el sitio necesita —`index.html`, `css`,
+`js`, `content`, `vendor`, `_headers` y `.nojekyll`— y deja fuera `pruebas/`,
+`start.command` y los documentos. Sin él, el sitio publicaría también el arnés de
+pruebas en URLs adivinables, que es justo lo que no quieres teniendo el repo
+privado. **No compila nada**: no hay Node, ni npm, ni dependencias.
+
+### 3.4 La URL
+
+El primer despliegue tarda menos de un minuto. Cuando termine, Cloudflare te da:
+
+```
+https://medida-cap1.pages.dev
 ```
 
-### 3.4 (Opcional) Deja fuera las pruebas
+Esa URL es **pública**: cualquiera con el enlace entra, aunque el repositorio sea
+privado. Ábrela desde el móvil y desde otro computador para probarla.
 
-Si prefieres que el repositorio publicado no lleve el arnés de pruebas ni el
-lanzador local, añádelos a `.gitignore` **antes** del primer push:
+Cada rama que subas genera además una URL de vista previa
+(`https://<hash>.medida-cap1.pages.dev`), útil para probar un cambio sin tocar
+la versión buena.
 
-```bash
-printf '\npruebas/\nstart.command\n' >> .gitignore
-git rm -r --cached pruebas start.command
-git commit -m "Fuera del sitio publicado: pruebas y arranque local"
-```
-
-Ten en cuenta que entonces solo vivirán en tu Mac. Si quieres conservarlos en
-git (recomendable — son parte del proyecto) y a la vez no publicarlos, la
-alternativa es publicar desde una carpeta `/docs` o desde una rama aparte; para
-lo que necesitas ahora, mantenerlos es más simple y no molesta a nadie.
-
-### 3.5 Enciende Pages
-
-1. En tu repositorio de GitHub: **Settings** → **Pages** (menú de la izquierda).
-2. En *Source*, elige **Deploy from a branch**.
-3. Branch: **`main`**, carpeta: **`/ (root)`**.
-4. **Save**.
-
-Espera entre 30 segundos y 2 minutos. La pestaña *Actions* muestra el progreso
-con el nombre «pages build and deployment». Cuando termine en verde, la URL es:
-
-```
-https://TU-USUARIO.github.io/medida-cap1/
-```
-
-Aparece también arriba en Settings → Pages.
-
-### 3.6 Actualizar
-
-A partir de aquí, el ciclo entero es:
+### 3.5 Actualizar
 
 ```bash
 # editas lo que sea
@@ -188,34 +189,53 @@ git commit -m "Añado el ejercicio tal"
 git push
 ```
 
-Un minuto después está en línea. No hay más pasos, no hay build, no hay deploy
-que lanzar a mano.
+Cloudflare lo detecta y redespliega solo. En el panel, **Workers & Pages** →
+`medida-cap1` → **Deployments** se ve el progreso y el log.
 
 ---
 
-## 4. Alternativas sin git
+## 4. GitHub Pages (solo con repo público, o con GitHub Pro)
 
-Si prefieres no pasar por GitHub:
+Si algún día haces el repositorio público —o pagas GitHub Pro— este es el camino
+más corto, porque no hace falta ninguna cuenta más.
 
-### Netlify Drop
+**Para hacerlo público:** `gh repo edit m4rkvr/medida-cap1 --visibility public`
+(pide confirmación). Ten en cuenta que entonces el código y el contenido quedan
+visibles y buscables en GitHub, **incluidas las soluciones del profesor** de las
+pruebas pasadas.
 
-1. Entra en <https://app.netlify.com/drop>.
-2. **Arrastra la carpeta `casino-medida` entera** a la página.
-3. En segundos te da una URL tipo `https://algo-aleatorio.netlify.app`.
-4. Con una cuenta gratuita puedes renombrar el sitio y ponerle dominio propio.
+Después:
 
-Para actualizar: vuelves a arrastrar la carpeta. Sencillo, pero manual.
+```bash
+gh api -X POST repos/m4rkvr/medida-cap1/pages \
+  -f "source[branch]=main" -f "source[path]=/"
+```
 
-### Cloudflare Pages
+O por la web: **Settings** → **Pages** → *Source*: **Deploy from a branch** →
+rama `main`, carpeta `/ (root)` → **Save**.
 
-Igual de fácil y con mejor red. Admite tanto arrastrar la carpeta como
-conectarlo a un repositorio de GitHub (y entonces se actualiza solo con cada
-push, como Pages). En la configuración de build:
+En uno o dos minutos la URL es `https://m4rkvr.github.io/medida-cap1/`.
 
-- **Build command**: déjalo **vacío**.
-- **Build output directory**: `/`.
+Dos avisos propios de este camino:
 
-No hay nada que compilar; si le pones un comando de build, fallará.
+- **Publica el repositorio entero**, `pruebas/` incluido: Pages no admite un
+  comando de build sin montar un workflow de Actions. Si te molesta, la
+  alternativa es mover el sitio a una carpeta `/docs` y publicar desde ahí.
+- **Ignora `_headers`**, así que MathJax no se cachea un año. Funciona igual,
+  solo que un poco menos rápido en visitas repetidas.
+
+Y recuerda `.nojekyll` (§2): sin él, Pages devuelve 404 en archivos que sí existen.
+
+---
+
+## 4bis. Netlify
+
+Equivalente a Cloudflare y también admite repos privados en el plan gratuito.
+Mismos valores: **build command** `bash build.sh`, **publish directory** `dist`.
+
+Para una prueba rápida sin conectar git, <https://app.netlify.com/drop> acepta
+que arrastres la carpeta y te da una URL en segundos; actualizar es volver a
+arrastrarla.
 
 ---
 

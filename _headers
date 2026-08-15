@@ -1,0 +1,17 @@
+# Cabeceras HTTP del sitio publicado.
+#
+# Lo leen Cloudflare Pages y Netlify. GitHub Pages lo ignora (no deja
+# configurar cabeceras), y no pasa nada: el sitio funciona igual, solo que
+# sin la caché larga de MathJax.
+#
+# Formato: una ruta, y debajo las cabeceras indentadas con dos espacios.
+
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+
+# MathJax son 2 MB que no cambian nunca. Sin esto el navegador pregunta en
+# cada visita si sigue siendo el mismo archivo; con esto no vuelve a pedirlo
+# en un año. Es la diferencia entre que la página abra al instante o no.
+/vendor/*
+  Cache-Control: public, max-age=31536000, immutable

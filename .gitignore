@@ -9,3 +9,6 @@
 
 # Empaquetados que generan las pruebas al vuelo
 pruebas/bundle*.js
+
+# Lo que genera build.sh: se reconstruye en cada despliegue
+dist/
