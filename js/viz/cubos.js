@@ -5,7 +5,6 @@
    ============================================================ */
 
 import { ctrl, svgEl } from './index.js';
-import { S, guardar } from '../store.js';
 import * as audio from '../audio.js';
 
 const W = 560, H = 380;
@@ -59,7 +58,6 @@ export function cubos(host) {
       nivel = n;
       audio.click();
       dibujar();
-      if (n > (S.stats.nivelCubos || 0)) { S.stats.nivelCubos = n; guardar(); }
     }
   });
 

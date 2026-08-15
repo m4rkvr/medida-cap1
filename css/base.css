@@ -191,40 +191,27 @@ button {
   font-size: 14px;
 }
 .hud-stat-icon { font-size: 15px; line-height: 1; }
-.hud-chips { color: var(--gold-soft); border-color: rgba(242,193,78,.28); }
-.hud-chips.bump { animation: chipbump .45s var(--ease); }
+.hud-stat-etq { font-size: 12px; font-weight: 550; color: var(--text-3); }
+
+/* El único número del HUD. No es el logro de nadie: es cuántas cartas acaba
+   de meter en el bombo quien está mirando, así que cambia al vuelo. */
+.hud-bombo {
+  color: var(--gold-soft);
+  border-color: rgba(242,193,78,.28);
+  text-decoration: none;
+  transition: transform .16s var(--ease), box-shadow .2s var(--ease), border-color .2s;
+}
+.hud-bombo:hover {
+  text-decoration: none;
+  border-color: rgba(242,193,78,.5);
+  box-shadow: var(--glow-gold);
+  transform: translateY(-1px);
+}
+.hud-bombo.bump { animation: chipbump .45s var(--ease); }
 @keyframes chipbump {
   0% { transform: scale(1); }
   35% { transform: scale(1.16); box-shadow: var(--glow-gold); }
   100% { transform: scale(1); }
-}
-#hudStreak.hot { color: #ff9a3c; border-color: rgba(255,154,60,.35); }
-
-.hud-level { width: 178px; }
-.hud-level-top {
-  display: flex; align-items: baseline; justify-content: space-between;
-  gap: 8px; margin-bottom: 3px;
-}
-.hud-level-rank {
-  font-size: 11px; color: var(--text-3);
-  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-  letter-spacing: .02em;
-}
-.hud-level-num {
-  font-size: 11px; font-weight: 800; color: var(--gold);
-  background: rgba(242,193,78,.12);
-  border-radius: 5px; padding: 1px 6px;
-}
-.hud-xpbar {
-  height: 5px; border-radius: 99px;
-  background: var(--surface-3);
-  overflow: hidden;
-}
-.hud-xpbar i {
-  display: block; height: 100%;
-  background: linear-gradient(90deg, var(--mint), var(--gold));
-  border-radius: 99px;
-  transition: width .6s var(--ease);
 }
 
 /* ---------------------------------------------------------- LAYOUT */
@@ -411,7 +398,7 @@ button {
     background: rgba(0,0,0,.5);
     z-index: 54;
   }
-  .hud-level { display: none; }
+  .hud-stat-etq { display: none; }
   .hud-brand-text { display: none; }
 }
 

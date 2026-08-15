@@ -2,135 +2,100 @@
    main.js — arranque, HUD, barra lateral y tabla de rutas
    ============================================================ */
 
-import { S, on, iniciarDia, rangoDe, guardar, MONEDA } from './store.js';
+import { AJUSTES, on } from './estado.js';
 import * as router from './router.js';
 import * as audio from './audio.js';
-import { toast, pulsar, confeti, contarHasta, onda, anuncio } from './fx.js';
+import { toast, pulsar, onda, contarHasta } from './fx.js';
 import { SECCIONES, REFS } from '../content/index.js';
 import { EJERCICIOS, PROBLEMAS } from '../content/ejercicios.js';
-import { revisar as revisarLogros } from './logros.js';
-
-import { vistaInicio } from './views/dashboard.js';
-import { vistaSeccion } from './views/page.js';
-import { vistaRepaso } from './views/review.js';
-import { vistaEjercicios, vistaEjercicio } from './views/exercises.js';
-import { vistaGambler, mazoDe } from './views/gambler.js';
-import { vistaMapa } from './views/map.js';
-import { vistaStats } from './views/stats.js';
-import { vistaTienda } from './views/shop.js';
-import { aplicarTema } from './temas.js';
-import { vistaNota } from './views/nota.js';
-import { vistaTrucos } from './views/trucos.js';
+import { PRUEBAS } from '../content/pruebas.js';
 import { TOTAL_TRUCOS } from '../content/trucos.js';
-import { notaActual, fmt as fmtNota } from './nota.js';
+import { BARAJA, TOTALES, filtrar, decodificar } from './bombo.js';
+import { aplicarTema } from './temas.js';
+
+import { vistaPortada } from './views/portada.js';
+import { vistaSeccion } from './views/page.js';
+import { vistaEjercicios, vistaEjercicio } from './views/exercises.js';
+import { vistaRuleta } from './views/ruleta.js';
+import { vistaBombo } from './views/bombo.js';
+import { vistaMapa } from './views/map.js';
+import { vistaTemas } from './views/temas.js';
+import { vistaTrucos } from './views/trucos.js';
 import { vistaQuiz } from './views/quiz.js';
 import { vistaAjustes } from './views/settings.js';
 import { vistaPruebas, vistaPrueba } from './views/pruebas.js';
-import { PRUEBAS, TOTAL_UNIDADES, unidadesDe, totalUnidades } from '../content/pruebas.js';
 
 const vista = () => document.getElementById('view');
 
-/** Unidades trabajadas de una prueba concreta (problemas o incisos). */
-function hechasDePrueba(pr) {
-  return pr.problemas.reduce(
-    (a, p) => a + unidadesDe(p).filter(u => S.pruebas[u.id]).length, 0);
+/* ------------------------------------------------------------ HUD
+
+   El HUD ya no lleva ningún número personal: no hay racha, ni dinero,
+   ni experiencia, ni rango. Lo único que cuenta es cuántas cartas hay
+   ahora mismo en el bombo, que no es un logro de nadie — es lo que el
+   visitante acaba de elegir.                                        */
+
+/** Cuántas cartas entran con el bombo que dice la URL en este momento. */
+function cartasEnBombo() {
+  const { params } = router.parse(location.hash);
+  return filtrar(decodificar(params.b || '')).length;
 }
 
-/** Total de unidades trabajadas en todas las pruebas. */
-function pruebasHechas() {
-  return PRUEBAS.reduce((a, pr) => a + hechasDePrueba(pr), 0);
-}
-
-/** Trucos con intervalo maduro (21 días o más). */
-function trucosDominados() {
-  let n = 0;
-  for (const k of Object.keys(S.srs)) {
-    if (k.startsWith('truco:') && S.srs[k].int >= 21) n++;
-  }
-  return n;
-}
-
-/** Último saldo pintado, para animar la subida del contador. */
-let ultimoSaldo = null;
-
-/* ------------------------------------------------------------ HUD */
+let ultimoBombo = null;
 
 function pintarHUD() {
-  const r = rangoDe(S.xp);
-  const q = s => document.querySelector(s);
-  const cel = q('[data-chips]');
-  const antes = ultimoSaldo;
-  ultimoSaldo = S.fichas;
-  if (antes === null || Math.abs(S.fichas - antes) < 1) cel.textContent = MONEDA.fmt(S.fichas);
+  const el = document.querySelector('[data-bombo]');
+  if (!el) return;
+  const n = cartasEnBombo();
+  if (ultimoBombo === null || ultimoBombo === n) el.textContent = n;
   else {
-    contarHasta(cel, antes, S.fichas, { ms: 800, fmt: n => MONEDA.fmt(n) });
-    // El dinero que sube solo vale más si además se OYE subir
-    if (S.fichas > antes) audio.contando(12, 800);
+    contarHasta(el, ultimoBombo, n, { ms: 500 });
+    pulsar(document.getElementById('hudBombo'));
   }
-  q('[data-streak]').textContent = S.racha.dias;
-  q('[data-rank]').textContent = r.nombre;
-  q('[data-level]').textContent = r.nivel;
-  q('[data-xpfill]').style.width = r.pct + '%';
-  document.getElementById('hudStreak').classList.toggle('hot', S.racha.dias >= 3);
-  document.getElementById('hudLevel').title =
-    r.siguiente ? `${S.xp} XP · faltan ${r.faltan} para ${r.siguiente.nombre}` : `${S.xp} XP · rango máximo`;
+  ultimoBombo = n;
 }
 
 function pintarMute() {
   const b = document.getElementById('muteBtn');
-  b.textContent = S.ajustes.sonido ? '🔊' : '🔇';
-  b.title = S.ajustes.sonido ? 'Silenciar (s)' : 'Activar sonido (s)';
+  b.textContent = AJUSTES.sonido ? '🔊' : '🔇';
+  b.title = AJUSTES.sonido ? 'Silenciar (s)' : 'Activar sonido (s)';
 }
 
 /* ------------------------------------------------------------ barra lateral */
 
-function anilloSVG(pct) {
-  const c = 2 * Math.PI * 7;
-  const lleno = Math.max(0, Math.min(1, pct)) * c;
-  return `<svg class="ring${pct >= 0.999 ? ' done' : ''}" viewBox="0 0 18 18">
-    <circle class="bg" cx="9" cy="9" r="7"></circle>
-    <circle class="fg" cx="9" cy="9" r="7" stroke-dasharray="${lleno.toFixed(1)} ${c.toFixed(1)}"></circle>
-  </svg>`;
-}
-
 function pintarSidebar() {
   const cont = document.getElementById('sidebar');
-
-  const leidas = SECCIONES.filter(s => S.leidas[s.id]).length;
   const totalEj = EJERCICIOS.length + PROBLEMAS.length;
-  const resueltos = Object.values(S.ejercicios).filter(v => v === 'resuelto').length;
-  // Escalones que ya han entrado en el bombo del Full Gambler
-  const enBombo = mazoDe(S.ajustes.gamblerFiltro || 'completos').length;
 
-  const secLinks = SECCIONES.map(s => {
-    const leida = !!S.leidas[s.id];
-    return `<a class="side-link" href="#/s/${s.id}" data-ruta="#/s/${s.id}">
+  const secLinks = SECCIONES.map(s => `
+    <a class="side-link" href="#/s/${s.id}" data-ruta="#/s/${s.id}">
       <span class="side-ico">${s.ico}</span>
       <span class="side-txt">§${s.num} · ${s.titulo}</span>
-      ${anilloSVG(leida ? 1 : 0)}
-    </a>`;
-  }).join('');
+    </a>`).join('');
 
   // Una entrada por prueba: salen solas al añadir un PDF nuevo a content/pruebas.js
-  const pruebaLinks = PRUEBAS.map(pr => {
-    const tot = totalUnidades(pr);
-    const ok = hechasDePrueba(pr);
-    return `<a class="side-link" href="#/prueba/${pr.id}" data-ruta="#/prueba/${pr.id}">
+  const pruebaLinks = PRUEBAS.map(pr => `
+    <a class="side-link" href="#/prueba/${pr.id}" data-ruta="#/prueba/${pr.id}">
       <span class="side-ico">📝</span>
       <span class="side-txt">${pr.titulo} · ${pr.anio}</span>
-      <span class="side-badge ${ok === tot ? '' : 'soft'}">${ok}/${tot}</span>
-    </a>`;
-  }).join('');
+    </a>`).join('');
 
   cont.innerHTML = `
     <div class="side-group">
-      <a class="side-link" href="#/" data-ruta="#/">
-        <span class="side-ico">📈</span><span class="side-txt">Mi progreso</span>
+      <div class="side-label">Practicar</div>
+      <a class="side-link destacado" href="#/ruleta" data-ruta="#/ruleta">
+        <span class="side-ico">🎰</span><span class="side-txt">La ruleta</span>
+      </a>
+      <a class="side-link" href="#/bombo" data-ruta="#/bombo">
+        <span class="side-ico">🎛️</span><span class="side-txt">Armar el bombo</span>
+        <span class="side-badge soft">${BARAJA.length}</span>
+      </a>
+      <a class="side-link" href="#/quiz" data-ruta="#/quiz">
+        <span class="side-ico">⚡</span><span class="side-txt">Ronda relámpago</span>
       </a>
     </div>
 
     <div class="side-group">
-      <div class="side-label">Capítulo 1 · Teoría <span class="side-cuenta">${leidas}/${SECCIONES.length}</span></div>
+      <div class="side-label">Capítulo 1 · Teoría</div>
       ${secLinks}
       <a class="side-link" href="#/mapa" data-ruta="#/mapa">
         <span class="side-ico">🗺️</span><span class="side-txt">Mapa del capítulo</span>
@@ -138,47 +103,34 @@ function pintarSidebar() {
     </div>
 
     <div class="side-group">
-      <div class="side-label">Práctica</div>
+      <div class="side-label">Material</div>
       <a class="side-link" href="#/ejercicios" data-ruta="#/ejercicios">
         <span class="side-ico">✍️</span><span class="side-txt">Ejercicios y problemas</span>
-        <span class="side-badge soft">${resueltos}/${totalEj}</span>
-      </a>
-      <a class="side-link" href="#/gambler" data-ruta="#/gambler">
-        <span class="side-ico">🎰</span><span class="side-txt">Full Gambler</span>
-        <span class="side-badge ${enBombo ? '' : 'zero'}">${enBombo}</span>
-      </a>
-      <a class="side-link" href="#/nota" data-ruta="#/nota">
-        <span class="side-ico">🎯</span><span class="side-txt">Simulador de nota</span>
-        <span class="side-badge soft">${fmtNota(notaActual())}</span>
+        <span class="side-badge soft">${totalEj}</span>
       </a>
       <a class="side-link" href="#/trucos" data-ruta="#/trucos">
         <span class="side-ico">🧰</span><span class="side-txt">Trucos y herramientas</span>
-        <span class="side-badge soft">${trucosDominados()}/${TOTAL_TRUCOS}</span>
+        <span class="side-badge soft">${TOTAL_TRUCOS}</span>
       </a>
     </div>
 
     <div class="side-group">
-      <div class="side-label">Pruebas pasadas <span class="side-cuenta">${pruebasHechas()}/${TOTAL_UNIDADES}</span></div>
+      <div class="side-label">Pruebas pasadas <span class="side-cuenta">${TOTALES.pru}</span></div>
       ${pruebaLinks}
       <a class="side-link" href="#/pruebas" data-ruta="#/pruebas">
         <span class="side-ico">🔍</span><span class="side-txt">Cómo resuelve el profesor</span>
       </a>
     </div>
 
-    <div class="side-group">
-      <div class="side-label">Cartera</div>
-      <a class="side-link" href="#/tienda" data-ruta="#/tienda">
-        <span class="side-ico">🛍️</span><span class="side-txt">Tienda de temas</span>
-        <span class="side-badge soft">${MONEDA.fmt(S.fichas)}</span>
-      </a>
-    </div>
-
     <div class="side-foot">
+      <a class="side-link mini" href="#/temas" data-ruta="#/temas">
+        <span class="side-ico">🎨</span><span class="side-txt">Temas de mesa</span>
+      </a>
       <a class="side-link mini" href="#/ajustes" data-ruta="#/ajustes">
-        <span class="side-ico">⚙️</span><span class="side-txt">Ajustes · copia de seguridad</span>
+        <span class="side-ico">⚙️</span><span class="side-txt">Ajustes · qué es esto</span>
       </a>
       <div class="side-foot-txt">
-        <kbd>m</kbd> menú · <kbd>?</kbd> ayuda
+        <kbd>r</kbd> ruleta · <kbd>m</kbd> menú · <kbd>?</kbd> ayuda
       </div>
     </div>`;
 
@@ -213,25 +165,25 @@ function montar(fn) {
         <pre style="white-space:pre-wrap;font-size:12px;color:var(--text-3)">${e.stack || ''}</pre></div>`;
     }
     marcarActiva();
+    pintarHUD();
   };
 }
 
-router.ruta('/',             montar(vistaInicio));
+router.ruta('/',             montar(vistaPortada));
 router.ruta('/s/:id',        montar((v, a) => vistaSeccion(v, a.id, a._params.ancla)));
-router.ruta('/repaso',       montar((v, a) => vistaRepaso(v, a._params.mazo || 'todos', a._params.modo)));
-router.ruta('/quiz',         montar(vistaQuiz));
 router.ruta('/ejercicios',   montar(vistaEjercicios));
-router.ruta('/gambler',      montar(vistaGambler));
-router.ruta('/nota',         montar(vistaNota));
+router.ruta('/ruleta',       montar((v, a) => vistaRuleta(v, a._params.b || '')));
+router.ruta('/bombo',        montar((v, a) => vistaBombo(v, a._params.b || '')));
+router.ruta('/quiz',         montar(vistaQuiz));
 router.ruta('/trucos',       montar(vistaTrucos));
 router.ruta('/pruebas',      montar(vistaPruebas));
 router.ruta('/prueba/:id',   montar((v, a) => vistaPrueba(v, a.id)));
 router.ruta('/ej/:n',        montar((v, a) => vistaEjercicio(v, a.n, false)));
 router.ruta('/pr/:n',        montar((v, a) => vistaEjercicio(v, a.n, true)));
 router.ruta('/mapa',         montar(vistaMapa));
-router.ruta('/stats',        montar(vistaStats));
-router.ruta('/tienda',       montar(vistaTienda));
+router.ruta('/temas',        montar(vistaTemas));
 router.ruta('/ajustes',      montar(vistaAjustes));
+
 // Referencia interna [[id]] → redirige a la sección con el ancla en la query.
 // Un segundo '#' rompería el router, así que va como parámetro.
 router.ruta('/ref/:id', (a) => {
@@ -240,13 +192,18 @@ router.ruta('/ref/:id', (a) => {
   router.navegar(`/s/${e.seccion.id}?ancla=${encodeURIComponent(a.id)}`, true);
 });
 
+// Las rutas de la versión con progreso, redirigidas para no romper enlaces viejos.
+router.ruta('/gambler', () => router.navegar('/ruleta', true));
+router.ruta('/repaso',  () => router.navegar('/ruleta?b=m%3Atar', true));
+router.ruta('/tienda',  () => router.navegar('/temas', true));
+
 
 /* ============================================================
    Capa global de interacción
 
-   En vez de enganchar sonido botón a botón (46 vistas, cientos de
-   botones), se escucha en `document` y se decide por el elemento que
-   recibió el gesto. Dos eventos distintos a propósito:
+   En vez de enganchar sonido botón a botón (cientos de botones), se
+   escucha en `document` y se decide por el elemento que recibió el
+   gesto. Dos eventos distintos a propósito:
 
      · pointerdown → la onda. Tiene que salir en el instante del dedo;
        esperar al `click` se siente roto.
@@ -255,7 +212,8 @@ router.ruta('/ref/:id', (a) => {
        `audio.caja()`…) lo detectamos y no doblamos.
    ============================================================ */
 
-const PULSABLE = 'button, .btn, .filtro, .side-link, .grado, .mini-check, .truco-donde, .tab';
+const PULSABLE = 'button, .btn, .filtro, .side-link, .grado, .bo-chip, .bo-num, ' +
+                 '.bo-mini, .truco-donde, .tab, .opcion';
 
 function esGrande(el) {
   return el.classList.contains('big') || el.classList.contains('gold') ||
@@ -280,7 +238,8 @@ function capaInteraccion() {
     if (audio.desdeUltimo() < 90) return;
 
     if (el.classList.contains('filtro') || el.classList.contains('side-link') ||
-        el.classList.contains('truco-donde')) audio.tick();
+        el.classList.contains('bo-chip') || el.classList.contains('bo-num') ||
+        el.classList.contains('bo-mini') || el.classList.contains('truco-donde')) audio.tick();
     else if (esGrande(el)) audio.botonGrande();
     else audio.click();
   });
@@ -288,7 +247,7 @@ function capaInteraccion() {
   // El roce: la máquina responde antes de que decidas. Va casi inaudible.
   document.addEventListener('pointerover', (ev) => {
     if (ev.pointerType === 'touch') return;
-    const el = ev.target.closest('.btn, .filtro, .grado, .side-link');
+    const el = ev.target.closest('.btn, .filtro, .grado, .side-link, .bo-num');
     if (el && !el.disabled) audio.roce();
   });
 
@@ -301,13 +260,17 @@ function capaInteraccion() {
 function atajos(ev) {
   if (ev.metaKey || ev.ctrlKey || ev.altKey) return;
   const t = ev.target;
-  if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable)) return;
+  if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' ||
+            t.tagName === 'SELECT' || t.isContentEditable)) return;
 
-  // Las teclas de la sesión de repaso las gestiona review.js
-  if (document.querySelector('.repaso')) return;
+  // Las teclas de la ruleta las gestiona views/ruleta.js
+  if (document.querySelector('.ruleta') &&
+      [' ', 'Enter', '1', '2', '3', '4', 'g'].includes(ev.key)) return;
 
   switch (ev.key) {
     case 'e': router.navegar('/ejercicios'); break;
+    case 'r': router.navegar('/ruleta'); break;
+    case 'b': router.navegar('/bombo'); break;
     case 's': audio.alternarSilencio(); pintarMute(); audio.click(); break;
     case 'm': document.body.classList.toggle('nav-open'); break;
     case '?': mostrarAyuda(); break;
@@ -316,50 +279,18 @@ function atajos(ev) {
 }
 
 function mostrarAyuda() {
-  toast('e ejercicios · s sonido · m menú · esc cierra el menú', { icono: '⌨️', ms: 5200 });
+  toast('r ruleta · b bombo · e ejercicios · s sonido · m menú · esc cierra el menú',
+        { icono: '⌨️', ms: 5200 });
 }
 
 /* ------------------------------------------------------------ arranque */
 
 function arrancar() {
-  iniciarDia();
   aplicarTema();
-  pintarHUD();
   pintarMute();
   pintarSidebar();
 
-  on('fichas', ({ delta }) => {
-    pintarHUD();
-    if (delta > 0) pulsar(document.getElementById('hudChips'));
-  });
-  on('xp', pintarHUD);
-  on('racha', () => { pintarHUD(); pintarSidebar(); });
-  on('importado', () => { pintarHUD(); pintarSidebar(); router.resolver(); });
-  on('progreso', pintarSidebar);
-
-  on('subida-nivel', (r) => {
-    audio.subidaNivel();
-    setTimeout(() => audio.aplauso(1.5), 380);
-    confeti(70, 0.3);
-    anuncio(`NIVEL ${r.nivel}`, r.nombre);
-    toast(`<b>¡Nivel ${r.nivel}!</b> Ahora eres <b>${r.nombre}</b>`, { icono: r.ico, tono: 'gold', ms: 4200 });
-    pintarHUD();
-  });
-
-  // La racha es la técnica de aversión a la pérdida: cuando sube, se nota.
-  on('racha', (dias) => {
-    if (dias > 1) {
-      audio.racha(dias);
-      if (dias % 5 === 0) {
-        anuncio(`${dias} DÍAS SEGUIDOS`, 'no la rompas ahora', { tono: 'mint' });
-        confeti(40, 0.28);
-      }
-    }
-  });
-
-  on('congelador-usado', () => {
-    toast('Usaste un congelador: tu racha sobrevivió 🧊', { icono: '🧊', ms: 4000 });
-  });
+  on('tema', aplicarTema);
 
   document.getElementById('muteBtn').addEventListener('click', () => {
     audio.despertar();
@@ -386,8 +317,7 @@ function arrancar() {
   window.addEventListener('keydown', atajos);
   capaInteraccion();               // registra su propio router.onCambio
   router.iniciar();
-
-  revisarLogros();
+  pintarHUD();
 
   setTimeout(() => document.getElementById('boot').classList.add('gone'), 260);
 }
@@ -396,5 +326,5 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
 else arrancar();
 
 /* main.js es el punto de entrada y no exporta nada a propósito: si una vista
-   importara de aquí se crearía un ciclo. Para redibujar el HUD o la barra
-   lateral, las vistas emiten `progreso` / `fichas` / `xp` desde store.js. */
+   importara de aquí se crearía un ciclo. El HUD se repinta solo en cada
+   cambio de ruta, que es justo cuando puede cambiar el bombo. */

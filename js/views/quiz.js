@@ -1,16 +1,14 @@
 /* ============================================================
    views/quiz.js — "Ronda relámpago"
    Contrarreloj con las tarjetas cerradas (V/F y opción múltiple).
-   No toca la agenda del SRS: es puro casino.
+   El marcador es de la ronda y muere con ella: aquí solo se juega.
    ============================================================ */
 
-import { S, guardar, sumarXP, emitir, marcarActividad } from '../store.js';
-import { md, mdInline, tipografiar } from '../math.js';
+import { md, mdInline, tipografiar, esc } from '../math.js';
 import { TODAS, MAZOS } from '../../content/cards.js';
 import { REFS, etiquetaCorta, etiquetaRef } from '../../content/index.js';
 import * as audio from '../audio.js';
-import { confeti, lluviaMonedas, flotante, sacudir, destello, toast, monedasVolando } from '../fx.js';
-import { revisar as revisarLogros } from '../logros.js';
+import { confeti, lluviaMonedas, flotante, sacudir, destello } from '../fx.js';
 
 const DURACION = 90;          // segundos
 const CERRADAS = () => TODAS.filter(c => c.tipo === 'vf' || c.tipo === 'opcion');
@@ -34,12 +32,12 @@ export function vistaQuiz(host) {
     <p class="muted">
       ${DURACION} segundos. Preguntas de verdadero/falso y opción múltiple sobre todo el capítulo,
       escogidas al azar entre ${banco.length}. Cada acierto suma tiempo y sube el multiplicador;
-      cada fallo lo resetea. <b>No afecta a tu agenda de repaso</b>: aquí solo se juega.
+      cada fallo lo resetea. El marcador vale para esta ronda y nada más.
     </p>
     <div class="quiz-premios">
-      <div><b>+8 🪙</b><span>por acierto</span></div>
       <div><b>+2 s</b><span>por acierto</span></div>
       <div><b>×5</b><span>multiplicador máximo</span></div>
+      <div><b>${banco.length}</b><span>preguntas en el bombo</span></div>
     </div>
     <button class="btn gold big" data-empezar>⚡ Empezar</button>
     <a class="btn ghost" href="#/">Volver</a>
@@ -55,7 +53,7 @@ export function vistaQuiz(host) {
 function jugar(host, banco) {
   const est = {
     i: 0, aciertos: 0, fallos: 0, racha: 0, mejorRacha: 0,
-    fichas: 0, restante: DURACION, bloqueado: false
+    puntos: 0, restante: DURACION, bloqueado: false
   };
 
   host.innerHTML = `
@@ -63,7 +61,7 @@ function jugar(host, banco) {
     <div class="quiz-hud">
       <div class="quiz-tiempo"><div class="qt-barra"><i data-barra style="width:100%"></i></div><b data-seg>${DURACION}</b></div>
       <div class="quiz-mult" data-mult>×1</div>
-      <div class="quiz-marcador"><b data-aciertos>0</b> aciertos · <span data-fichas>0</span> 🪙</div>
+      <div class="quiz-marcador"><b data-aciertos>0</b> aciertos · <span data-puntos>0</span> pts</div>
     </div>
     <div class="quiz-mesa" data-mesa></div>
   </div>`;
@@ -120,9 +118,6 @@ function jugar(host, banco) {
     if (est.bloqueado) return;
     est.bloqueado = true;
     const bien = elegida === c.correcta;
-    // Responder ya es estudiar, se acierte o no: cuenta para la racha del día.
-    // Aquí y no en terminar(), que no llega a correr si te vas a mitad de ronda.
-    marcarActividad();
 
     mesa.querySelectorAll('.opcion').forEach(b => {
       b.disabled = true;
@@ -135,7 +130,7 @@ function jugar(host, banco) {
     fb.hidden = false;
     fb.innerHTML = `${md(c.a)}${c.why ? `<div class="resp-why"><b>Por qué.</b> ${mdInline(c.why)}</div>` : ''}
       ${(c.refs || []).filter(r => REFS.has(r)).map(r =>
-        `<a class="chip-ref" href="#/ref/${r}" title="${etiquetaRef(r)}">${etiquetaCorta(r)}</a>`).join('')}`;
+        `<a class="chip-ref" href="#/ref/${r}" title="${esc(etiquetaRef(r))}">${etiquetaCorta(r)}</a>`).join('')}`;
     tipografiar([fb]);
 
     if (bien) {
@@ -143,9 +138,8 @@ function jugar(host, banco) {
       est.aciertos++; est.racha++;
       if (est.racha > est.mejorRacha) est.mejorRacha = est.racha;
       const ganancia = Math.round(8 * mult());
-      est.fichas += ganancia;   // marcador de la ronda, no dinero
+      est.puntos += ganancia;   // marcador de la ronda, y de nada más
       est.restante = Math.min(DURACION, est.restante + 2);
-      sumarXP(3);
       flotante(`+${ganancia}`, boton);
       if (mult() > antes) { audio.racha(est.racha); destello('rgba(242,193,78,.18)'); }
       else audio.moneda(Math.min(12, est.racha));
@@ -156,7 +150,7 @@ function jugar(host, banco) {
     }
 
     host.querySelector('[data-aciertos]').textContent = est.aciertos;
-    host.querySelector('[data-fichas]').textContent = est.fichas;
+    host.querySelector('[data-puntos]').textContent = est.puntos;
     multEl.textContent = '×' + mult();
     multEl.classList.toggle('activo', mult() > 1);
 
@@ -168,9 +162,6 @@ function jugar(host, banco) {
     const precision = est.aciertos + est.fallos > 0
       ? Math.round(est.aciertos / (est.aciertos + est.fallos) * 100) : 0;
     const bono = est.aciertos >= 20 ? 150 : est.aciertos >= 12 ? 70 : est.aciertos >= 6 ? 30 : 0;
-    if (bono) sumarXP(Math.round(bono / 5));
-    S.stats.mejorQuiz = Math.max(S.stats.mejorQuiz || 0, est.aciertos);
-    guardar();
 
     host.querySelector('.quiz').innerHTML = `
       <div class="rp-final ${est.aciertos >= 20 ? 'jackpot' : ''}">
@@ -180,21 +171,17 @@ function jugar(host, banco) {
           <div class="fs"><span class="fs-n">${est.aciertos}</span><span class="fs-l">aciertos</span></div>
           <div class="fs"><span class="fs-n">${precision}%</span><span class="fs-l">precisión</span></div>
           <div class="fs"><span class="fs-n">×${est.mejorRacha >= 12 ? 5 : est.mejorRacha >= 8 ? 3 : est.mejorRacha >= 5 ? 2 : est.mejorRacha >= 3 ? 1.5 : 1}</span><span class="fs-l">mejor multiplicador</span></div>
-          <div class="fs"><span class="fs-n">${est.fichas + bono}</span><span class="fs-l">fichas 🪙</span></div>
+          <div class="fs"><span class="fs-n">${est.puntos + bono}</span><span class="fs-l">puntos</span></div>
         </div>
-        ${bono ? `<div class="final-bono">Bono de ronda: <b>+${bono} 🪙</b></div>` : ''}
-        ${S.stats.mejorQuiz === est.aciertos && est.aciertos > 0 ? `<div class="final-bono">🏅 Nuevo récord personal</div>` : ''}
+        ${bono ? `<div class="final-bono">Bono de ronda: <b>+${bono} pts</b></div>` : ''}
         <div class="final-acciones">
           <a class="btn gold big" href="#/quiz">⚡ Otra ronda</a>
-          <a class="btn ghost" href="#/">Volver a la mesa</a>
+          <a class="btn ghost" href="#/ruleta">🎰 A la ruleta</a>
         </div>
       </div>`;
 
     if (est.aciertos >= 20) { audio.jackpot(); lluviaMonedas(60); confeti(110, 0.3); }
     else { audio.fanfarriaCorta(); confeti(40, 0.32); }
-
-    emitir('progreso');
-    revisarLogros();
   }
 
   // Limpia el reloj si el usuario navega fuera

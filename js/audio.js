@@ -3,7 +3,7 @@
    Cero archivos: todo son osciladores, ruido y envolventes.
    ============================================================ */
 
-import { S, guardar } from './store.js';
+import { AJUSTES } from './estado.js';
 
 let ctx = null;
 let master = null;
@@ -24,7 +24,7 @@ function crear() {
   compresor.release.value = 0.22;
 
   master = ctx.createGain();
-  master.gain.value = S.ajustes.sonido ? S.ajustes.volumen : 0;
+  master.gain.value = AJUSTES.sonido ? AJUSTES.volumen : 0;
 
   master.connect(compresor);
   compresor.connect(ctx.destination);
@@ -38,26 +38,24 @@ export function despertar() {
   arrancado = true;
 }
 
-export function silenciado() { return !S.ajustes.sonido; }
+export function silenciado() { return !AJUSTES.sonido; }
 
 export function alternarSilencio() {
-  S.ajustes.sonido = !S.ajustes.sonido;
+  AJUSTES.sonido = !AJUSTES.sonido;
   if (master) {
     const t = ctx.currentTime;
     master.gain.cancelScheduledValues(t);
-    master.gain.setTargetAtTime(S.ajustes.sonido ? S.ajustes.volumen : 0, t, 0.03);
+    master.gain.setTargetAtTime(AJUSTES.sonido ? AJUSTES.volumen : 0, t, 0.03);
   }
-  guardar();
-  if (S.ajustes.sonido) despertar();
-  return S.ajustes.sonido;
+  if (AJUSTES.sonido) despertar();
+  return AJUSTES.sonido;
 }
 
 export function ponerVolumen(v) {
-  S.ajustes.volumen = Math.max(0, Math.min(1, v));
-  if (master && S.ajustes.sonido) {
-    master.gain.setTargetAtTime(S.ajustes.volumen, ctx.currentTime, 0.03);
+  AJUSTES.volumen = Math.max(0, Math.min(1, v));
+  if (master && AJUSTES.sonido) {
+    master.gain.setTargetAtTime(AJUSTES.volumen, ctx.currentTime, 0.03);
   }
-  guardar();
 }
 
 /* ------------------------------------------------------------ primitivas */
@@ -67,7 +65,7 @@ export function ponerVolumen(v) {
 let ultimo = 0;
 
 function ok() {
-  if (!S.ajustes.sonido) return false;
+  if (!AJUSTES.sonido) return false;
   crear();
   if (!ctx) return false;
   if (ctx.state === 'suspended' && arrancado) ctx.resume();
@@ -80,7 +78,7 @@ function ok() {
 export function desdeUltimo() { return Date.now() - ultimo; }
 
 /** ¿Suena la interfaz (clicks, roces, navegación)? Independiente del resto. */
-export function uiSuena() { return S.ajustes.sonido && S.ajustes.sonidoUI !== false; }
+export function uiSuena() { return AJUSTES.sonido && AJUSTES.sonidoUI !== false; }
 
 function okUI() { return uiSuena() && ok(); }
 
@@ -352,16 +350,6 @@ export function caja() {
   pilaFichas(4);
 }
 
-/** Subida de nivel: arpegio mayor ascendente + brillo. */
-export function subidaNivel() {
-  if (!ok()) return;
-  const notas = [523.25, 659.25, 783.99, 1046.5, 1318.5];
-  notas.forEach((f, i) => {
-    tono({ freq: f, tipo: 'triangle', t0: i * 0.085, dur: 0.42, gain: 0.13 });
-    tono({ freq: f * 2, tipo: 'sine', t0: i * 0.085, dur: 0.3, gain: 0.045 });
-  });
-  ruido({ t0: 0.34, dur: 0.5, gain: 0.05, freq: 400, barrido: 7000, q: .7 });
-}
 
 /** Rodillos girando: tren de clicks que acelera y frena. */
 export function girarRodillos(dur = 1.6) {
@@ -430,45 +418,13 @@ export function repartir() {
 
 export const sonidos = {
   moneda, ficha, pilaFichas, racha, acierto, fallo, voltear, click, caja,
-  subidaNivel, girarRodillos, pararRodillo, jackpot, fanfarriaCorta, logro, repartir,
+  girarRodillos, pararRodillo, jackpot, fanfarriaCorta, logro, repartir,
   botonGrande, tick, roce, alternar, desplegar, navegar, marcar, desmarcar,
   bloqueado, deslizador, tambor, sirena, campanaGorda, aplauso, contando
 };
 
-/* ------------------------------------------------------------ capa de enganche */
+/* ------------------------------------------------------------ premios gordos */
 
-/** Medidor de premio recorriendo la escala: clicks que frenan. */
-export function escalaPremio(pasos = 5) {
-  if (!ok()) return;
-  let t = 0;
-  for (let i = 0; i < pasos + 4; i++) {
-    tono({ freq: 660 * SEMI(i), tipo: 'square', t0: t, dur: 0.045, gain: 0.055 });
-    t += 0.06 + Math.pow(i, 2) * 0.0016;
-  }
-}
 
-/** Casi-premio: el sonido sube y se corta de golpe. Frustra, y por eso engancha. */
-export function casiPremio() {
-  if (!ok()) return;
-  const t = 0;
-  tono({ freq: 440, freq2: 1400, tipo: 'sawtooth', t0: t, dur: 0.5, gain: 0.07 });
-  ruido({ t0: 0.44, dur: 0.1, gain: 0.07, freq: 2600, barrido: 200, q: 1.4 });
-  tono({ freq: 196, tipo: 'sine', t0: 0.5, dur: 0.32, gain: 0.09 });
-}
 
-/** Bono diario: campanita ascendente, corta y limpia. */
-export function bonoDiario() {
-  if (!ok()) return;
-  [784, 988, 1175, 1568].forEach((f, i) => {
-    tono({ freq: f, tipo: 'sine', t0: i * 0.07, dur: 0.5, gain: 0.1 });
-  });
-  pilaFichas(6);
-}
 
-/** Misión cumplida: dos notas resueltas, sin estridencia. */
-export function mision() {
-  if (!ok()) return;
-  tono({ freq: 659.25, tipo: 'triangle', dur: 0.16, gain: 0.11 });
-  tono({ freq: 987.77, tipo: 'triangle', t0: 0.12, dur: 0.4, gain: 0.11 });
-  ruido({ t0: 0.1, dur: 0.22, gain: 0.04, freq: 3000, barrido: 800, q: 1 });
-}

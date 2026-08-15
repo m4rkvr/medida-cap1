@@ -11,13 +11,16 @@ echo ""
 echo "  ▸ Contenido (referencias, numeración, tarjetas, markdown)"
 python3 probar.py || fallo=1
 echo ""
-echo "  ▸ Bucle de juego (SRS, fichas, XP, racha, logros, persistencia)"
-python3 probar_bucle.py || fallo=1
+echo "  ▸ Motor de la ruleta (materiales, filtros, codigo de la URL, pesos)"
+python3 probar_bombo.py || fallo=1
+echo ""
+echo "  ▸ Vistas (se pintan TODAS de verdad, sin navegador)"
+python3 probar_vistas.py || fallo=1
 echo ""
 echo "  ▸ Capa sensorial (todos los sonidos y efectos, sin navegador)"
 python3 probar_sensorial.py || fallo=1
 echo ""
-echo "  ▸ Módulos (sintaxis, imports y exports de TODO, vistas incluidas)"
+echo "  ▸ Módulos (sintaxis, imports/exports, y que nadie guarde nada)"
 python3 probar_modulos.py || fallo=1
 echo ""
 

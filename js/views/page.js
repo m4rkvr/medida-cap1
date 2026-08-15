@@ -2,14 +2,13 @@
    views/page.js — lector de secciones, estilo Notion
    ============================================================ */
 
-import { S, guardar, sumarXP, emitir, marcarActividad } from '../store.js';
 import { md, mdInline, tipografiar } from '../math.js';
 import { seccion, SECCIONES, etiquetaCorta, etiquetaRef, REFS } from '../../content/index.js';
 import { ejercicio, DIFICULTAD } from '../../content/ejercicios.js';
 import * as audio from '../audio.js';
-import { toast, flotante, monedasVolando } from '../fx.js';
-import { revisar as revisarLogros } from '../logros.js';
+import { toast } from '../fx.js';
 import { montarViz } from '../viz/index.js';
+import { noEncontrado } from './comun.js';
 
 const KIND_META = {
   teorema:     { et: 'Teorema',     ico: '🏛️', clase: 'k-teorema' },
@@ -117,8 +116,7 @@ function bloqueHTML(b, sec) {
         const e = ejercicio(n);
         if (!e) return '';
         const d = DIFICULTAD[e.dif];
-        const estado = S.ejercicios[n] || 'pendiente';
-        return `<a class="ex-mini estado-${estado}" href="#/ej/${n}">
+        return `<a class="ex-mini" href="#/ej/${n}">
           <span class="ex-mini-n">${n}</span>
           <span class="ex-mini-t">${mdInline(e.titulo)}</span>
           <span class="ex-mini-d" style="color:${d.color}" title="${d.txt}">${d.estrellas}</span>
@@ -140,14 +138,16 @@ function bloqueHTML(b, sec) {
 export function vistaSeccion(host, id, ancla) {
   const sec = seccion(id);
   if (!sec) {
-    host.innerHTML = `<div class="pagina"><h1>Sección no encontrada</h1></div>`;
-    return;
+    return noEncontrado(host, {
+      que: 'Esa sección no existe',
+      sub: `El capítulo tiene ${SECCIONES.length} secciones de teoría, de §1 a §${SECCIONES.length}.`,
+      volver: `#/s/${SECCIONES[0].id}`, volverTxt: '← Empezar por §1'
+    });
   }
 
   const idx = SECCIONES.findIndex(s => s.id === id);
   const prev = SECCIONES[idx - 1];
   const sig = SECCIONES[idx + 1];
-  const yaLeida = !!S.leidas[sec.id];
 
   host.innerHTML = `
   <div class="pagina" style="--sec-color:${sec.color}">
@@ -175,12 +175,12 @@ export function vistaSeccion(host, id, ancla) {
     </div>
 
     <div class="pg-fin">
-      <button class="btn ${yaLeida ? '' : 'mint'} big" id="btnLeida" ${yaLeida ? 'disabled' : ''}>
-        ${yaLeida ? '✅ Sección completada' : '✅ Marcar §' + sec.num + ' como leída  ·  +40 🪙'}
-      </button>
+      <a class="btn gold big" href="#/ruleta?b=${encodeURIComponent('s:' + sec.num)}">
+        🎲 Practicar solo §${sec.num} en la ruleta
+      </a>
       <div class="pg-nav">
         ${prev ? `<a class="btn ghost" href="#/s/${prev.id}">← §${prev.num} ${prev.titulo}</a>` : '<span></span>'}
-        <a class="btn gold" href="#/repaso?mazo=todos">🃏 Repasar lo leído</a>
+        <a class="btn ghost" href="#/bombo">🎛️ Armar un bombo a medida</a>
         ${sig ? `<a class="btn ghost" href="#/s/${sig.id}">§${sig.num} ${sig.titulo} →</a>` : '<span></span>'}
       </div>
     </div>
@@ -214,24 +214,6 @@ export function vistaSeccion(host, id, ancla) {
       audio.click();
       toast('Enlace copiado', { icono: '🔗', ms: 1600 });
     });
-  });
-
-  // Marcar como leída
-  const btn = host.querySelector('#btnLeida');
-  btn.addEventListener('click', () => {
-    if (S.leidas[sec.id]) return;
-    S.leidas[sec.id] = Date.now();
-    guardar();
-    audio.caja();
-    // Leer no paga: el dinero solo entra resolviendo. Sí da experiencia.
-    flotante('+30 XP', btn, { color: 'var(--mint)' });
-    sumarXP(30);
-    marcarActividad();
-    btn.disabled = true;
-    btn.classList.remove('mint');
-    btn.textContent = '✅ Sección completada';
-    emitir('progreso');
-    revisarLogros();
   });
 
   tipografiar([host]).then(() => {

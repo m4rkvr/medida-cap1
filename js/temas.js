@@ -2,62 +2,69 @@
    temas.js — temas de mesa
 
    Un tema no es solo una paleta: cada uno enciende una lista de
-   `efectos`, y cuanto más caro, más cosas pasan en pantalla.
+   `efectos`, y cuanto más recargado, más cosas pasan en pantalla.
    Los efectos son clases en <html> (los pinta el CSS) más, cuando
    hace falta, una capa de partículas que se monta aquí.
+
+   Son todos gratis y están todos abiertos: aquí no hay monedas ni
+   nada que desbloquear. Se elige en #/temas y dura lo que dure la
+   visita — al recargar se vuelve al fieltro.
    ============================================================ */
 
-import { S } from './store.js';
+import { AJUSTES, quieto } from './estado.js';
 
 /**
- * precio  — en yenes
  * efectos — lista de identificadores; el CSS lee `data-fx` de <html>
- * dice    — qué gana el que lo compra, en una línea
+ * dice    — qué se ve, en una línea
  */
 export const TEMAS = {
   fieltro: {
-    nombre: 'Fieltro clásico', ico: '🎴', precio: 0,
+    nombre: 'Fieltro clásico', ico: '🎴',
     desc: 'Verde de mesa de casino. El de siempre.',
     efectos: [], dice: 'Sin adornos.'
   },
   medianoche: {
-    nombre: 'Medianoche', ico: '🌌', precio: 1500,
+    nombre: 'Medianoche', ico: '🌌',
     desc: 'Azules profundos y neón violeta.',
     efectos: ['estrellas'],
     dice: 'Un cielo estrellado que parpadea de fondo.'
   },
   esmeralda: {
-    nombre: 'Esmeralda', ico: '💚', precio: 3000,
+    nombre: 'Esmeralda', ico: '💚',
     desc: 'Verde eléctrico sobre negro.',
     efectos: ['lluvia', 'neon'],
     dice: 'Lluvia de dígitos cayendo y bordes de neón.'
   },
   rubi: {
-    nombre: 'Rubí', ico: '♥️', precio: 3000,
+    nombre: 'Rubí', ico: '♥️',
     desc: 'Terciopelo rojo y oro viejo.',
     efectos: ['brillo', 'latido'],
     dice: 'Los títulos brillan y las cartas laten al aparecer.'
   },
   sakura: {
-    nombre: 'Hanami', ico: '🌸', precio: 6000,
+    nombre: 'Hanami', ico: '🌸',
     desc: 'Rosa pálido y madera. Primavera en Kioto.',
     efectos: ['petalos', 'brillo'],
     dice: 'Pétalos de cerezo cayendo sin parar.'
   },
   vip: {
-    nombre: 'Suite VIP', ico: '👑', precio: 12000,
+    nombre: 'Suite VIP', ico: '👑',
     desc: 'Todo oro. Sin disimulo.',
     efectos: ['brillo', 'neon', 'monedas', 'latido', 'aurora'],
     dice: 'Aurora dorada, monedas cayendo, neón y brillo. Todo a la vez.'
   }
 };
 
-export function comprado(k) {
-  return k === 'fieltro' || !!S.compras['tema-' + k];
+export function temaActual() {
+  return TEMAS[AJUSTES.tema] ? AJUSTES.tema : 'fieltro';
 }
 
-export function temaActual() {
-  return TEMAS[S.tema] ? S.tema : 'fieltro';
+/** Cambia el tema y lo aplica. */
+export function ponerTema(k) {
+  if (!TEMAS[k]) return false;
+  AJUSTES.tema = k;
+  aplicarTema();
+  return true;
 }
 
 /* ------------------------------------------------------------ capa de partículas */
@@ -122,7 +129,6 @@ export function aplicarTema() {
   raiz.dataset.tema = k;
   raiz.dataset.fx = (TEMAS[k].efectos || []).join(' ');
   // Respeta a quien pidió menos movimiento en el sistema
-  const quieto = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (quieto) { quitarCapa(); return; }
+  if (quieto()) { quitarCapa(); return; }
   montarEfectos();
 }

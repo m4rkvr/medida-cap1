@@ -10,73 +10,35 @@
    solución es el cronómetro, y la solución nace cerrada.
    ============================================================ */
 
-import { S, guardar, sumarFichas, sumarXP, emitir, marcarActividad, MONEDA } from '../store.js';
-import { md, mdInline, tipografiar } from '../math.js';
+import { md, mdInline, tipografiar, esc } from '../math.js';
 import { PRUEBAS, ESTILO, prueba, unidadesDe, totalUnidades, TOTAL_UNIDADES } from '../../content/pruebas.js';
 import { REFS, etiquetaCorta, etiquetaRef } from '../../content/index.js';
+import { codificar } from '../bombo.js';
 import * as audio from '../audio.js';
-import { toast, flotante, confeti, chispas, aro, anuncio, monedasVolando,
-         destello, lluviaMonedas, marcoDorado, panelPremio } from '../fx.js';
-import { revisar as revisarLogros } from '../logros.js';
-import { tirarPremio, apuntar } from '../psico.js';
+import { toast, aro } from '../fx.js';
+import { noEncontrado } from './comun.js';
 
-/* Una prueba real vale más que un escalón suelto: el pago va por puntos
-   del enunciado, que es la escala que usa el profesor. */
-const YEN_POR_PUNTO = 30;
-
-function hecho(id)  { return !!S.pruebas[id]; }
-function vistaSol(id) { return !!S.ayudas['sol-prueba-' + id]; }
-
-function hechasDe(pr) {
-  return pr.problemas.reduce(
-    (a, p) => a + unidadesDe(p).filter(u => hecho(u.id)).length, 0);
-}
-
-function pagarConTirada(base, origen, motivo) {
-  const t = tirarPremio();
-  const importe = base * t.mult;
-  sumarFichas(importe, motivo);
-  if (t.mult > (S.stats.mejorMultiplicador || 0)) S.stats.mejorMultiplicador = t.mult;
-
-  if (t.mult === 1) {
-    flotante(`+${MONEDA.fmt(importe)}`, origen, { tam: 18 });
-    return;
-  }
-  audio.escalaPremio();
-  panelPremio({ ...t, importe, fmtImporte: n => '+' + MONEDA.fmt(n) });
-  if (t.gordo) {
-    setTimeout(() => {
-      audio.jackpot(); audio.sirena(); lluviaMonedas(60);
-      destello('rgba(242,193,78,.22)'); marcoDorado(2400);
-      anuncio('PREMIO GORDO', `×10 · ${MONEDA.fmt(importe)}`);
-    }, 620);
-    toast(`<b>PREMIO GORDO ×10</b> · ${MONEDA.fmt(importe)}`, { icono: '🎰', tono: 'gold', ms: 4200 });
-  } else if (t.casi) {
-    setTimeout(() => audio.casiPremio(), 560);
-  }
-}
+/** La ruleta con el bombo puesto solo en las pruebas pasadas. */
+const RUTA_RULETA = '#/ruleta?b=' + encodeURIComponent(codificar({
+  m: ['pru'], s: null, d: null, t: null, e: null
+}));
 
 /* ------------------------------------------------------------ lista */
 
 export function vistaPruebas(host) {
   const filas = PRUEBAS.map(pr => {
     const tot = totalUnidades(pr);
-    const ok = hechasDe(pr);
     const pts = pr.problemas.reduce((a, p) => a + p.pts, 0);
-    return `<a class="prueba-fila ${ok === tot ? 'completa' : ''}" href="#/prueba/${pr.id}">
+    return `<a class="prueba-fila" href="#/prueba/${pr.id}">
       <span class="prueba-anio">${pr.anio}</span>
       <span class="prueba-cuerpo">
         <span class="prueba-titulo">${pr.titulo} · ${pr.periodo}</span>
-        <span class="prueba-meta">${pr.problemas.length} problemas · ${pts} pts${
+        <span class="prueba-meta">${pr.problemas.length} problemas · ${tot} apartados · ${pts} pts${
           pr.horario ? ` · ${pr.horario}` : ''}</span>
-        <span class="panel-barra"><i style="width:${(ok / tot * 100).toFixed(1)}%"></i></span>
       </span>
-      <span class="prueba-cuenta ${ok === tot ? 'full' : ''}">${ok}/${tot}</span>
-      →
+      <span class="prueba-cuenta">→</span>
     </a>`;
   }).join('');
-
-  const totalOK = PRUEBAS.reduce((a, pr) => a + hechasDe(pr), 0);
 
   host.innerHTML = `
   <div class="pagina">
@@ -90,8 +52,9 @@ export function vistaPruebas(host) {
     </header>
 
     <div class="ej-resumen">
-      <div class="panel-cab"><span>Problemas trabajados</span><b>${totalOK}/${TOTAL_UNIDADES}</b></div>
-      <div class="panel-barra"><i style="width:${(totalOK / TOTAL_UNIDADES * 100).toFixed(1)}%"></i></div>
+      <p class="muted"><b>${TOTAL_UNIDADES} apartados</b> en total. Cada uno trae la solución
+        del profesor, partida en pasos. También puedes pedir que te los pregunte la ruleta:
+        <a href="${RUTA_RULETA}">echar las pruebas al bombo →</a></p>
     </div>
 
     <div class="prueba-lista">${filas}</div>
@@ -122,17 +85,21 @@ export function vistaPruebas(host) {
 
 export function vistaPrueba(host, id) {
   const pr = prueba(id);
-  if (!pr) { host.innerHTML = `<div class="pagina"><h1>Prueba no encontrada</h1></div>`; return; }
+  if (!pr) {
+    return noEncontrado(host, {
+      que: 'Esa prueba no existe',
+      sub: `Hay ${PRUEBAS.length} interrogaciones transcritas.`,
+      volver: '#/pruebas', volverTxt: '← Ver las pruebas pasadas'
+    });
+  }
 
   const tot = totalUnidades(pr);
   const pts = pr.problemas.reduce((a, p) => a + p.pts, 0);
 
   /* Una unidad = un problema sin incisos, o un inciso. */
-  const unidadHTML = (u, p, conCabecera) => {
-    const ok = hecho(u.id);
-    const abierta = vistaSol(u.id);
+  const unidadHTML = (u, conCabecera) => {
     const sols = u.soluciones || [];
-    return `<div class="pb-unidad ${ok ? 'hecha' : ''}" data-unidad="${u.id}">
+    return `<div class="pb-unidad" data-unidad="${u.id}">
       ${conCabecera ? `<div class="pb-inciso-cab">
         <span class="pb-letra">${u.letra})</span>
         <span class="pb-pts">${u.pts} pts</span>
@@ -140,15 +107,12 @@ export function vistaPrueba(host, id) {
       <div class="pb-enunciado">${md(u.enunciado)}</div>
 
       <div class="pb-acciones">
-        <button class="btn ${abierta ? '' : 'ghost'}" data-ver-sol="${u.id}" ${abierta ? 'hidden' : ''}>
+        <button class="btn ghost" data-ver-sol="${u.id}">
           🗝️ Ver la solución del profesor
-        </button>
-        <button class="btn mint" data-marcar="${u.id}" ${ok ? 'disabled' : ''}>
-          ${ok ? '✅ Trabajado' : '✅ Marcar como trabajado'}
         </button>
       </div>
 
-      <div class="pb-sol" data-sol="${u.id}" ${abierta ? '' : 'hidden'}>
+      <div class="pb-sol" data-sol="${u.id}" hidden>
         ${sols.map(sol => `
           <div class="pb-sol-bloque">
             <div class="pb-sol-etq">
@@ -180,13 +144,13 @@ export function vistaPrueba(host, id) {
 
       ${refs.length ? `<div class="ej-refs">
         <span class="muted">Se apoya en</span>
-        ${refs.map(x => `<a class="chip-ref" href="#/ref/${x}" title="${etiquetaRef(x)}">${etiquetaCorta(x)}</a>`).join('')}
+        ${refs.map(x => `<a class="chip-ref" href="#/ref/${x}" title="${esc(etiquetaRef(x))}">${etiquetaCorta(x)}</a>`).join('')}
       </div>` : ''}
 
       ${partes ? `<div class="pb-preambulo">${md(p.enunciado)}</div>` : ''}
       ${partes
-        ? p.partes.map(u => unidadHTML(u, p, true)).join('')
-        : unidadHTML(p, p, false)}
+        ? p.partes.map(u => unidadHTML(u, true)).join('')
+        : unidadHTML(p, false)}
     </article>`;
   }).join('');
 
@@ -200,10 +164,8 @@ export function vistaPrueba(host, id) {
       <div class="pb-hero-meta">
         <span>Profesor: <b>${pr.profesor}</b></span>
         <span>Ayudante: ${pr.ayudante}</span>
-        <span>${pr.problemas.length} problemas · ${pts} pts</span>
+        <span>${pr.problemas.length} problemas · ${tot} apartados · ${pts} pts</span>
       </div>
-      <div class="panel-barra doble"><i data-barra style="width:${(hechasDe(pr) / tot * 100).toFixed(1)}%"></i></div>
-      <div class="pb-progreso"><b data-cuenta>${hechasDe(pr)}</b> de ${tot} trabajados</div>
     </header>
 
     <div class="pb-crono" data-crono>
@@ -215,9 +177,19 @@ export function vistaPrueba(host, id) {
     </div>
 
     <div class="pb-problemas">${problemas}</div>
+
+    <div class="ej-acciones">
+      <a class="btn gold big" href="${RUTA_RULETA}">
+        🎲 Que la ruleta me pregunte las pruebas pasadas
+      </a>
+    </div>
   </div>`;
 
   /* ---------------- cronómetro ---------------- */
+
+  /* El reloj vive y muere con esta pantalla: no se guarda en ninguna parte,
+     igual que el resto de la app. Sirve para hacer la prueba con la presión
+     que toca, que es la mitad del ejercicio. */
 
   let desde = 0, tic = null;
   const tiempoEl = host.querySelector('[data-tiempo]');
@@ -254,67 +226,23 @@ export function vistaPrueba(host, id) {
 
   host.querySelectorAll('[data-ver-sol]').forEach(btn => {
     btn.addEventListener('click', () => {
-      const uid = btn.dataset.verSol;
-      S.ayudas['sol-prueba-' + uid] = true;
-      guardar();
+      const caja = host.querySelector(`[data-sol="${btn.dataset.verSol}"]`);
+      const abierta = !caja.hidden;
+      caja.hidden = abierta;
+      btn.textContent = abierta
+        ? '🗝️ Ver la solución del profesor'
+        : '🙈 Ocultar la solución';
       audio.voltear();
-      btn.hidden = true;
-      const caja = host.querySelector(`[data-sol="${uid}"]`);
-      caja.hidden = false;
-      caja.classList.add('aparece');
-      tipografiar([caja]);
+      if (!abierta) {
+        caja.classList.add('aparece');
+        aro(btn, 'var(--gold)');
+        tipografiar([caja]);
+      }
     });
   });
 
-  /* ---------------- marcar como trabajado ---------------- */
-
-  host.querySelectorAll('[data-marcar]').forEach(btn => {
-    btn.addEventListener('click', () => {
-      const uid = btn.dataset.marcar;
-      if (hecho(uid)) return;
-
-      // El pago va por puntos, y solo la primera vez (ver store.marcarEscalon)
-      const u = pr.problemas.flatMap(p => unidadesDe(p)).find(x => x.id === uid);
-      const puntos = (u && u.pts) || 10;
-      const nuevo = !S.pagados['prueba:' + uid];
-
-      S.pruebas[uid] = Date.now();
-      S.pagados['prueba:' + uid] = true;
-      guardar();
-
-      btn.disabled = true;
-      btn.textContent = '✅ Trabajado';
-      host.querySelector(`[data-unidad="${uid}"]`).classList.add('hecha');
-      audio.caja();
-      chispas(btn, 12, 'var(--mint)');
-      aro(btn, 'var(--mint)');
-
-      if (nuevo) {
-        const sinAyuda = !vistaSol(uid);
-        pagarConTirada(puntos * YEN_POR_PUNTO * (sinAyuda ? 2 : 1), btn, 'prueba');
-        sumarXP(puntos * 2);
-        monedasVolando(btn, 10);
-        apuntar('ejercicios');
-        marcarActividad();
-        if (sinAyuda) {
-          toast(`<b>Sin mirar la solución</b> · ${puntos} pts de ${pr.titulo} ${pr.anio}`,
-                { icono: '🏆', tono: 'gold' });
-        }
-      }
-
-      const ok = hechasDe(pr);
-      host.querySelector('[data-cuenta]').textContent = ok;
-      host.querySelector('[data-barra]').style.width = (ok / tot * 100).toFixed(1) + '%';
-      if (ok === tot) {
-        confeti(50, 0.35);
-        audio.aplauso(1.6);
-        audio.campanaGorda();
-        anuncio('PRUEBA COMPLETA', `${pr.titulo} · ${pr.periodo}`, { tono: 'mint' });
-      }
-      emitir('progreso');
-      revisarLogros();
-    });
-  });
+  toast('Dale al cronómetro antes de leer nada: la prueba se hace con el reloj',
+        { icono: '⏱️', ms: 3400 });
 
   tipografiar([host]);
 }

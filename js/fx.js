@@ -47,35 +47,6 @@ export function flotante(texto, origen, { color = 'var(--gold)', tam = 20 } = {}
 
 /* ------------------------------------------------------------ monedas */
 
-/** Monedas que salen disparadas desde un origen hacia el contador de fichas. */
-export function monedasVolando(origen, cantidad = 8, destino = null) {
-  if (reducido) return;
-  const c = capa();
-  if (!c) return;
-  const o = origen && origen.getBoundingClientRect ? origen.getBoundingClientRect() : null;
-  const dst = (destino || document.getElementById('hudChips'));
-  const d = dst ? dst.getBoundingClientRect() : { left: innerWidth - 120, top: 20, width: 40, height: 20 };
-
-  const x0 = o ? o.left + o.width / 2 : innerWidth / 2;
-  const y0 = o ? o.top + o.height / 2 : innerHeight / 2;
-  const x1 = d.left + d.width / 2;
-  const y1 = d.top + d.height / 2;
-
-  for (let i = 0; i < cantidad; i++) {
-    const el = document.createElement('div');
-    el.className = 'fx-coin';
-    el.textContent = '🪙';
-    el.style.left = x0 + 'px';
-    el.style.top = y0 + 'px';
-    el.style.setProperty('--x1', (x1 - x0) + 'px');
-    el.style.setProperty('--y1', (y1 - y0) + 'px');
-    el.style.setProperty('--sx', (Math.random() * 160 - 80) + 'px');
-    el.style.setProperty('--sy', (-60 - Math.random() * 120) + 'px');
-    el.style.animationDelay = (i * 45) + 'ms';
-    c.appendChild(el);
-    setTimeout(() => el.remove(), 1200 + i * 45);
-  }
-}
 
 /** Lluvia de monedas desde arriba (jackpot). */
 export function lluviaMonedas(cantidad = 60, ms = 3200) {
@@ -273,45 +244,4 @@ export function contarHasta(el, desde, hasta, { ms = 700, fmt = n => Math.round(
     if (k < 1) requestAnimationFrame(paso);
   };
   requestAnimationFrame(paso);
-}
-
-/**
- * Panel de premio: el medidor recorre los multiplicadores y frena en el
- * que tocó. Si el resultado fue "casi", se para pegado al ×10 y lo dice.
- */
-export function panelPremio({ mult, etq, tono, gordo, casi, importe, fmtImporte }) {
-  const ESCALA = [1, 2, 3, 5, 10];
-  const idx = Math.max(0, ESCALA.indexOf(mult));
-
-  const el = document.createElement('div');
-  el.className = 'premio' + (gordo ? ' gordo' : '') + (casi ? ' casi' : '');
-  el.setAttribute('aria-live', 'polite');
-  el.innerHTML = `
-    <div class="premio-caja">
-      <div class="premio-escala">
-        ${ESCALA.map((m, i) => `<span class="premio-paso" data-i="${i}">×${m}</span>`).join('')}
-      </div>
-      <div class="premio-importe">${fmtImporte(importe)}</div>
-      ${etq ? `<div class="premio-etq ${tono}">${etq}</div>` : ''}
-      ${casi ? `<div class="premio-casi">te quedaste a un paso del ×10</div>` : ''}
-    </div>`;
-  (capa() || document.body).appendChild(el);
-
-  const pasos = [...el.querySelectorAll('.premio-paso')];
-  if (reducido) {
-    pasos[idx].classList.add('activo');
-  } else {
-    // Recorre la escala y frena en el resultado
-    let i = 0;
-    const avanzar = () => {
-      pasos.forEach(p => p.classList.remove('activo'));
-      pasos[i % pasos.length].classList.add('activo');
-      if (i >= idx + pasos.length) return;
-      i++;
-      setTimeout(avanzar, 60 + Math.pow(i, 2) * 1.6);
-    };
-    avanzar();
-  }
-
-  setTimeout(() => { el.classList.add('sale'); setTimeout(() => el.remove(), 400); }, gordo ? 2600 : 1900);
 }

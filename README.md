@@ -4,7 +4,13 @@ Entorno de estudio del **Capítulo 1 de _Real Analysis: Measure Theory, Integrat
 & Hilbert Spaces_** (Stein & Shakarchi): la construcción de la medida de Lebesgue
 en $\mathbb{R}^d$.
 
-La barra lateral tiene cinco destinos, y esto es lo que hay en cada uno:
+Es una **página pública y estática**: se abre y se usa. Sin cuentas, sin
+registro y **sin guardar nada de nadie** — no hay progreso, ni racha de días, ni
+estadísticas. Eso la hace trivial de publicar y de mantener (ver
+[DESPLIEGUE.md](DESPLIEGUE.md)), y hace que el primero que entre por un enlace
+tenga exactamente la misma experiencia que el que lleva un mes usándola.
+
+Lo que hay dentro:
 
 - **Lectura tipo Notion** (§1–§5, más el **mapa del capítulo**) — la teoría
   organizada en tarjetas de teorema con enunciado, idea en una frase,
@@ -14,21 +20,63 @@ La barra lateral tiene cinco destinos, y esto es lo que hay en cada uno:
   cada uno con una **escalera de mini-ejercicios** (trozos pequeños del enunciado
   grande, con su respuesta), luego la pista del libro y luego la solución
   detallada paso a paso.
-- **🎰 Full Gambler** — ruleta tipo Anki sobre los 194 mini-ejercicios.
-- **🎯 Simulador de nota** — escala 1,0–7,0 logarítmica sobre tu progreso real.
-- **🧰 Trucos y herramientas** — recetario de 48 movimientos del capítulo, en
-  lista o en modo tarjeta.
-- **🛍️ Tienda de temas** — seis pieles, de gratis a ¥12.000.
+- **🎰 La ruleta** — la máquina saca una carta al azar y te la pregunta. Lo que
+  entra en el bombo **lo eliges tú**: ver abajo.
+- **🧰 Trucos y herramientas** — recetario de 48 movimientos del capítulo.
+- **📝 Pruebas pasadas** — las interrogaciones del curso con la solución oficial
+  del profesor, y un cronómetro para hacerlas como se hacen.
+- **⚡ Ronda relámpago** — 90 segundos contrarreloj de verdadero/falso y opción
+  múltiple.
+- **🎨 Temas de mesa** — seis pieles, todas abiertas y gratis.
 
-La portada es un **panel de progreso**: qué secciones llevas leídas, por dónde
-vas en ejercicios, problemas y escalones, y el panel **"Hoy"** (bono diario,
-tres misiones y lo que tienes a medias).
+Toda la capa de casino sigue ahí —rodillos, confeti, campanas, jackpots,
+anuncios a pantalla, temas con partículas—. Lo que se ha ido es la contabilidad:
+no hay dinero, ni experiencia, ni logros que acumular. La única racha que existe
+es la de la sesión que estás jugando, y se pierde al recargar.
 
-> **Nota.** La capa de repaso espaciado (124 tarjetas, mazos, ronda relámpago) y
-> la tragamonedas siguen en el código y sus rutas responden (`#/repaso`,
-> `#/quiz`, `#/stats`), pero **ya no aparecen en la barra lateral**. Las fichas,
-> los 24 logros y el nivel del HUD se siguen ganando al resolver ejercicios y
-> escalones.
+---
+
+## 🎲 El bombo: tú eliges qué te pregunta la ruleta
+
+Es la pieza central. Todo el material del capítulo —**424 cartas**— se normaliza
+a una misma forma, y tú decides qué parte entra en el sorteo:
+
+| Material | Cuántas | Qué te pregunta |
+|---|---|---|
+| 🪜 Escalones | 193 | Un trozo pequeño de un ejercicio grande |
+| 🃏 Tarjetas | 124 | Definiciones, enunciados e ideas de demostración |
+| 🧰 Trucos | 48 | El disparador delante, el procedimiento detrás |
+| ✍️ Enunciados | 46 | El ejercicio entero, con pista y solución |
+| 📝 Pruebas pasadas | 13 | Un apartado de una interrogación real |
+
+En **`#/bombo`** se filtra por **material**, **sección** (§1–§5), **dificultad**
+(★ a ★★★★★), **tema** (Cantor, no medibles, Borel–Cantelli…) y **ejercicio
+concreto**, con una rejilla de los 46 para marcarlos uno a uno. El contador de
+abajo se actualiza a cada clic.
+
+Los filtros de sección, dificultad, tema y ejercicio **solo afectan al material
+que tiene ese dato**: un truco no tiene dificultad, así que filtrar por estrellas
+no lo saca del bombo. Para quitar los trucos se desmarcan los trucos.
+
+### La selección viaja en el enlace
+
+No se guarda en el navegador: se escribe en la URL.
+
+```
+#/ruleta?b=m:esc,tar;s:1,2,3;d:2-4;t:cantor;e:1-9,12,p1-p3
+```
+
+Es la única cosa que sobrevive a una recarga, y sobrevive porque va en la
+dirección. La consecuencia buena: **el bombo se comparte**. Puedes pasarle a
+alguien el enlace de «lo que entra en la interrogación 1» y lo abrirá con tu
+misma selección puesta. El botón «🔗 Copiar enlace» lo hace por ti.
+
+### El azar tiene memoria, pero solo de esta visita
+
+Lo que fallas vuelve pronto y lo que dices dominar se aparta, con pesos sobre lo
+que ha pasado **en esta sesión**. Nada de eso se guarda: al recargar, el bombo
+vuelve a estar entero. Es lo que queda del repaso espaciado cuando no hay dónde
+apuntar la agenda — la sensación, sin el fichero.
 
 ---
 
@@ -47,10 +95,11 @@ Levanta un servidor local en `http://localhost:8777` (busca el siguiente puerto
 libre si está ocupado) y abre el navegador. Deja la ventana de terminal abierta
 mientras estudias; `Ctrl-C` la cierra.
 
-> **¿Por qué un servidor y no abrir `index.html` directamente?** Safari bloquea
-> `localStorage` en `file://` — perderías todo el progreso — y los módulos ES
-> fallan por CORS. Con el servidor local todo funciona y no sale nada de tu
-> máquina.
+> **¿Por qué un servidor y no abrir `index.html` directamente?** Los módulos ES
+> fallan por CORS en `file://`. Con el servidor local todo funciona y no sale
+> nada de tu máquina.
+
+Para publicarlo en internet, ver **[DESPLIEGUE.md](DESPLIEGUE.md)**.
 
 Funciona **sin conexión a internet**: MathJax está vendorizado en
 `vendor/tex-svg.js` y todos los sonidos están sintetizados con la Web Audio API,
@@ -66,8 +115,8 @@ despliega solo:** al abrir un ejercicio ves el enunciado y nada más.
 1. **🪜 La escalera de mini-ejercicios.** Nace **plegada**, detrás de un botón
    "Desplegar los N escalones". Entre 3 y 6 escalones por ejercicio, en orden de
    dificultad creciente. Cada uno es un trozo autocontenido del enunciado grande
-   que se resuelve en dos o tres líneas, con su respuesta desplegable y una
-   casilla para marcarlo. El último escalón te deja a un paso del ejercicio entero.
+   que se resuelve en dos o tres líneas, con su respuesta desplegable. El último
+   escalón te deja a un paso del ejercicio entero.
 2. **💡 La pista del libro.** Se pide con un botón.
 3. **🗝️ La solución detallada.** El botón solo se habilita **después** de haber
    pedido la pista, para que el orden no se salte. Son demostraciones completas
@@ -75,47 +124,35 @@ despliega solo:** al abrir un ejercicio ves el enunciado y nada más.
    dice qué teorema usa en cada momento y cierra con una observación sobre por
    qué el resultado importa o dónde se vuelve a usar.
 
-Las dos ayudas son **gratuitas**. Lo que sí paga triple es marcar el ejercicio
-como resuelto sin haber destapado la solución.
-
-La moneda es el **yen (¥)** y solo entra **resolviendo**: ni leer, ni repasar, ni
-la ruleta pagan nada (sí dan XP).
-
-| Acción | Recompensa base |
-|---|---|
-| Completar un mini-ejercicio | ¥40 · 2 XP |
-| Resolver un ejercicio | dificultad × ¥100 |
-| …sin destapar la solución | dificultad × ¥300 |
-
-Cada escalón paga **una sola vez en la partida**: la casilla se puede desmarcar
-y volver a marcar cuando quieras, pero el premio ya está cobrado.
-
-Toda recompensa pasa además por la ruleta de multiplicadores (ver más abajo), así
-que lo que cobras de verdad va de ×1 a ×10.
+Las dos ayudas son **gratuitas** y el candado dura lo que dura la página: al
+recargar, la solución vuelve a estar detrás de la pista. No hay nada que marcar
+ni nada que cobrar — cuando lo tengas, el botón de abajo te lleva a la ruleta con
+ese ejercicio ya metido en el bombo.
 
 ---
 
-## 🧠 La capa de enganche
+## 🎰 La capa de casino
 
-El plan completo vive en `js/psico.js` y también se muestra dentro de la app
-(**Ajustes → Cómo te engancha esto**), con un interruptor para apagarlo entero.
-Cada mecanismo lleva su nombre real:
+Sigue entera, solo que ya no lleva contabilidad detrás. Lo que paga es el
+espectáculo, y sube en escalones **dentro de la sesión que estás jugando**:
 
-| Técnica | En el casino | Aquí |
-|---|---|---|
-| **Refuerzo de razón variable** | La tragamonedas paga cantidades impredecibles | Cada escalón y ejercicio pasa por una ruleta de multiplicadores: ×1 (68 %), ×2, ×3, ×5, ×10 |
-| **Pity timer** | Premio garantizado si llevas mucho sin ganar, para que no abandones | A las 40 acciones secas, el ×10 está garantizado. El HUD del panel "Hoy" te dice cuántas faltan |
-| **Casi-premio** | Dos sietes y fallas el tercero: el cerebro reacciona casi como si ganara | El medidor se para en ×5, pegado al ×10, y te lo dice. Es la más manipuladora, y por eso la única que no da ninguna ventaja real |
-| **Bono por volver, escalado** | Fichas por conectarte, más cada día seguido | ¥100 → ¥200 → … → ¥1.500. Si faltas un día, vuelve al principio |
-| **Aversión a la pérdida** | Duele más perder la racha que ilusiona ganarla | La llama de días seguidos en el HUD, más congeladores para salvarla |
-| **Efecto Zeigarnik** | Una partida a medias tira de ti hasta cerrarla | Panel "A medias": ejercicios con la escalera empezada, ordenados por lo poco que falta |
-| **Progreso dotado** | La tarjeta de 10 sellos con 2 ya puestos se completa mucho más | Las misiones del día nacen con el primer paso regalado |
-| **Gradiente de meta** | Cuanto más cerca ves el premio, más aceleras | "Faltan 2" en cada escalera a medias; el simulador dice cuánto falta para cada nota |
-| **Refuerzo sensorial** | Luz y sonido en cada micro-victoria | Monedas volando, destello, el contador del HUD subiendo cifra a cifra, tono que sube con la racha |
-| **Anclaje de precios** | La ficha carísima hace que el resto parezca barato | La Suite VIP a ¥12.000 existe para que Medianoche a ¥1.500 parezca razonable |
+| Cuándo | Qué pasa |
+|---|---|
+| Cada tirada | Rodillos girando, redoble que tensa mientras frena, y un aro dorado al parar |
+| Acierto | Campana que sube de tono con la racha |
+| Racha de 5 | Confeti, cartel a pantalla y toast |
+| Racha de 10 | Aplausos y campana gorda |
+| Racha de 15 | Jackpot: sirena, lluvia de monedas, destello y marco dorado |
+| Fallo | La carta se sacude. Nunca se resta nada: castigar el error hace que estudies menos, no más |
 
-**Misiones del día:** tres, elegidas al azar de un repertorio, con premio en yenes
-y caducidad a medianoche.
+La racha es de la sesión y **se pierde al recargar**. Es a propósito: la tensión
+de no querer cortarla ahora funciona igual de bien sin necesidad de guardar un
+número en el navegador de nadie.
+
+Lo que se quitó al hacerla pública, y por qué: el dinero, la experiencia, los
+rangos, los 24 logros, la racha de días, el bono diario, las misiones, el
+*pity timer* y el efecto de casi-premio. Todo eso solo tiene sentido si hay
+una persona identificada a la que llevarle la cuenta.
 
 ### 🔊 La capa sensorial
 
@@ -141,20 +178,18 @@ manejador de la vista — así, si la vista ya sonó, se detecta y no se dobla.
 
 | Momento | Qué pasa |
 |---|---|
-| Escalón marcado | Campanita de dos notas, chispas y un anillo verde saliendo del check |
-| Escalera completa | Campana grande, aplauso sintetizado, confeti y cartel central |
-| Ejercicio resuelto | Caja registradora, monedas volando al HUD, aplauso y cartel |
-| Racha de 5 en el Gambler | Campana por escalón + cartel «RACHA DE 5» |
-| Bono diario / misión | Campanita ascendente y cartel con el importe |
-| Tema comprado | Caja, campana grande, aplauso y cartel con el nombre |
-| Subida de nivel | Arpegio, aplauso, confeti y cartel |
-| **Premio gordo ×10** | Fanfarria, **sirena de sala**, lluvia de monedas, destello, **marco dorado parpadeando en el borde de la pantalla** y cartel |
+| Respuesta destapada | Voltear de carta y chispas verdes saliendo del botón |
+| Acierto en la ruleta | Campana de dos notas que sube de tono con la racha |
+| Racha de 5 | Campana por escalón, confeti y cartel «RACHA DE 5» |
+| Racha de 10 | Aplauso sintetizado y campana gorda |
+| **Racha de 15** | Fanfarria, **sirena de sala**, lluvia de monedas, destello y **marco dorado parpadeando en el borde de la pantalla** |
+| Tema elegido | Caja, campana grande y cartel con el nombre |
 
-Otros detalles: el contador de yenes del HUD **se oye subir** (ticks
-sincronizados con la cuenta), la ruleta lleva un **redoble** que se acelera
-mientras frena, los deslizadores del simulador de nota tienen un tono que **sube
-con el valor** —se oye hacia dónde vas sin mirar el número—, y desplegar o plegar
-un panel hace un barrido de aire en el sentido del gesto.
+Otros detalles: el contador del bombo **se oye subir** cifra a cifra cuando
+metes material (ticks sincronizados con la cuenta), la ruleta lleva un
+**redoble** que se acelera mientras frena, el deslizador de volumen tiene un
+tono que **sube con el valor** —se oye a qué nivel lo estás dejando—, y
+desplegar o plegar un panel hace un barrido de aire en el sentido del gesto.
 
 **Interruptor propio.** Ajustes → *Sonido de la interfaz* apaga el chrome (tocks,
 roces, barridos, deslizadores) **sin tocar** los sonidos de recompensa. Y todo
@@ -169,46 +204,6 @@ real.
 
 ---
 
-## 🎯 Simulador de nota
-
-Escala 1,0 – 7,0 con **exigencia del 50 %**. El logro es la media ponderada de
-ejercicios (45 %), escalones (35 %) y secciones leídas (20 %), y la nota sale de una
-recta a trozos: 1,0 con el capítulo intacto, 4,0 en la exigencia, 7,0 con todo hecho.
-
-**La escala es logarítmica.** Antes cada frente aportaba su fracción cruda, así que
-el ejercicio nº 46 valía lo mismo que el nº 1 — y eso no se parece a aprender. Ahora
-la fracción pasa antes por una curva cóncava
-
-$$\mathrm{curva}(x)=\frac{\log(1+4x)}{\log 5},$$
-
-que vale 0 en 0 y 1 en 1, sube deprisa al principio y se aplana al final. El
-resultado es que **cada punto de nota cuesta más que el anterior**:
-
-| Nota | Capítulo necesario | Coste del salto |
-|---|---|---|
-| 2,0 | 8 % | +8 pts |
-| 3,0 | 18 % | +10 pts |
-| 4,0 | 31 % | +13 pts |
-| 5,0 | 48 % | +17 pts |
-| 6,0 | 71 % | +23 pts |
-| 7,0 | 100 % | +29 pts |
-
-Subir de 6,0 a 7,0 cuesta casi **cuatro veces** lo que subir de 1,0 a 2,0. La curva
-se aplica **dentro de cada frente**, no al total, así que —al ser cóncava— repartir
-el esfuerzo entre teoría, escalones y ejercicios rinde más que vaciar uno solo.
-
-**El gráfico.** Arriba del todo, la regla 1–7 con tu marcador, y debajo la curva
-completa: eje vertical la nota, eje horizontal el capítulo completado, con bandas de
-color por tramo, la línea del 4,0 punteada, tu posición marcada con guías a los dos
-ejes y —en punteado— **la escala lineal de antes**, para ver de un vistazo qué
-cambia. Cada frente indica además cuánto sube la nota su **siguiente** unidad, que
-es la prueba numérica de que el rendimiento decrece.
-
-Tres deslizadores permiten simular sin guardar nada, y una tabla dice cuánto falta
-para cada nota por cada frente.
-
----
-
 ## 🧰 Trucos y herramientas
 
 Un **recetario de 48 movimientos** que se repiten por todo el capítulo, agrupados
@@ -220,46 +215,9 @@ Cada ficha está montada como tarjeta: delante el **disparador** ("¿qué pinta 
 el problema donde esto se usa?"), detrás el **procedimiento** paso a paso, la
 **trampa clásica** y enlaces a los ejercicios donde aparece.
 
-Dos modos sobre el mismo material:
-
-- **Lista** — para hojear y buscar, filtrable por familia.
-- **🎴 Practicar** — tipo Anki: sale el disparador, recitas el procedimiento y lo
-  calificas. Va al mismo SM-2, con claves `truco:<id>`, así que no se mezcla con
-  los escalones ni con el mazo clásico.
-
----
-
-## 🎰 Full Gambler
-
-Una ruleta tipo Anki sobre los **mini-ejercicios**, pensada para interiorizar los
-trucos y procedimientos del capítulo en vez de releer teoría. Cada tirada saca un
-escalón al azar, te lo pregunta, y al calificarlo (Otra vez / Difícil / Bien /
-Fácil) lo reprograma con el mismo SM-2 que usa el resto de la app: lo que fallas
-vuelve enseguida, lo que dominas se aleja hasta 365 días.
-
-El sorteo **no es uniforme**: pesa ×6 lo vencido, ×3 lo que no has visto nunca,
-×1.2 lo que estás aprendiendo y ×0.4 lo ya maduro.
-
-Tres bombos, seleccionables arriba:
-
-| Bombo | Qué entra |
-|---|---|
-| **Ejercicios completos** (por defecto) | Escalones de ejercicios ya resueltos o con la escalera entera |
-| **Escalones marcados** | Los que hayas marcado como hechos, aunque el ejercicio siga abierto |
-| **Todo el capítulo** | Los 194 escalones, hayas pasado por ellos o no |
-
-**Cada carta se explica sola.** En la escalera los escalones se leen en orden y el
-contexto se arrastra; aquí salen sueltos y barajados, así que una pregunta del
-tipo "con $I_n$ como arriba" sería incontestable. Por eso cada escalón lleva su
-**montaje**: un bloque corto, antes de la pregunta, con toda la notación que usa
-más lo ya establecido por los escalones previos de su escalera. La carta indica
-además la posición ("escalón 3 de 5") y esconde, a un clic, el **enunciado
-completo** del ejercicio.
-
-Se maneja entero con el teclado (ver [Atajos](#️-atajos-de-teclado)).
-
-El progreso del Gambler vive en `S.srs` con claves prefijadas `mini:<id>`, así
-que **no se mezcla** con las 124 tarjetas del mazo clásico.
+La pantalla es la **lista**, para hojear y buscar, filtrable por familia. Para
+que te los pregunten en vez de leerlos, los trucos son uno de los cinco
+materiales del bombo: el botón de arriba abre la ruleta con solo trucos dentro.
 
 ---
 
@@ -269,21 +227,21 @@ Globales, en cualquier pantalla:
 
 | Tecla | Acción |
 |---|---|
+| `r` | ir a la ruleta |
+| `b` | armar el bombo |
 | `e` | ir a ejercicios y problemas |
 | `s` | silenciar / activar sonido |
 | `m` | abrir/cerrar el menú lateral |
 | `?` | recordatorio de atajos |
 | `esc` | cerrar el menú lateral |
 
-Dentro de una sesión de tarjetas (Full Gambler o Trucos → Practicar), estas
-mandan sobre las globales:
+Dentro de la ruleta, estas mandan sobre las globales:
 
 | Tecla | Acción |
 |---|---|
-| `espacio` / `enter` | revelar; si ya está revelada, califica "Bien" |
+| `espacio` / `enter` | girar; con carta en mesa, revelar; ya revelada, califica "Bien" |
 | `1`–`4` | Otra vez / Difícil / Bien / Fácil |
-| `g` | girar (solo en el Gambler) |
-| `esc` | salir del modo tarjeta (solo en Trucos) |
+| `g` | girar |
 
 ---
 
@@ -305,11 +263,19 @@ dependencias** clicable entre los 33 resultados del capítulo.
 
 ---
 
-## Tu progreso
+## Aquí no se guarda nada
 
-Todo se guarda en el `localStorage` del navegador, bajo la clave
-`casino-medida:v1`. **No se sube a ningún sitio.** Si borras los datos del sitio,
-se pierde: en **Ajustes** puedes exportar e importar un JSON con toda la partida.
+Sin cuentas, sin registro, sin base de datos. La página **no escribe en
+`localStorage`**, no pone cookies y no manda analíticas. Las preferencias de
+sonido y de tema viven en memoria y se reinician al recargar.
+
+La única excepción es a propósito: la selección del bombo va en la URL
+(`#/ruleta?b=…`), que es lo que la hace sobrevivir a una recarga y, sobre todo,
+compartible.
+
+No es una promesa de palabra: `pruebas/probar_modulos.py` revisa los 37 módulos
+y **falla si alguno menciona `localStorage`, `sessionStorage`, `indexedDB` o
+`document.cookie`**.
 
 ---
 
@@ -318,42 +284,62 @@ se pierde: en **Ajustes** puedes exportar e importar un JSON con toda la partida
 ```
 casino-medida/
 ├── index.html          maquetación base y configuración de MathJax
+├── DESPLIEGUE.md       cómo publicarlo en internet
+├── .nojekyll           obligatorio en GitHub Pages (ver DESPLIEGUE.md)
 ├── start.command       servidor local + abre el navegador
 ├── css/
 │   ├── base.css        tokens, layout, HUD
 │   ├── notion.css      páginas de teoría, ejercicios, mapa
-│   └── game.css        casino: portada, repaso, slot, efectos, temas
+│   └── game.css        casino: portada, bombo, ruleta, efectos, temas
 ├── js/
 │   ├── main.js         arranque, HUD, barra lateral, tabla de rutas, atajos
-│   ├── store.js        estado + localStorage + bus de eventos
+│   ├── estado.js       preferencias en memoria + bus de eventos. NO persiste
+│   ├── bombo.js        el motor: normaliza los 5 materiales, filtra, codifica
+│   │                   la URL y sortea con pesos de sesión
 │   ├── router.js       router de hash
-│   ├── srs.js          repetición espaciada (SM-2 reducido)
-│   ├── psico.js        ruleta de multiplicadores, pity, bono diario, misiones
-│   ├── nota.js         curva logarítmica y simulación de la nota
-│   ├── audio.js        35 sonidos de casino sintetizados
+│   ├── audio.js        30 sonidos de casino sintetizados
 │   ├── fx.js           ondas, chispas, aros, confeti, carteles, toasts
 │   ├── math.js         MathJax + mini-markdown
-│   ├── slot.js         tragamonedas
-│   ├── logros.js       24 logros
-│   ├── temas.js        6 temas de la tienda
-│   ├── views/          una vista por ruta (14)
+│   ├── temas.js        los 6 temas y su capa de partículas
+│   ├── views/          una vista por ruta (12)
 │   └── viz/            las 5 visualizaciones SVG
 ├── content/            TODO el material del capítulo, como datos
 │   ├── index.js        árbol del capítulo, índice de refs, grafo de `usa:`
 │   ├── s1…s5.js        la teoría, en bloques
 │   ├── ejercicios.js   39 ejercicios + 7 problemas, pista y esqueleto
-│   ├── miniejercicios.js  las 46 escaleras (194 escalones)
+│   ├── miniejercicios.js  las 46 escaleras (193 escalones)
 │   ├── trucos.js       las 48 fichas del recetario
-│   └── cards.js        las tarjetas de repaso escritas a mano
-├── vendor/tex-svg.js   MathJax vendorizado (2 MB, para trabajar sin conexión)
-└── pruebas/            las cuatro suites + probar.command
+│   ├── pruebas.js      las interrogaciones con la solución del profesor
+│   └── cards.js        las tarjetas de repaso
+├── vendor/tex-svg.js   MathJax vendorizado (2,2 MB, para trabajar sin conexión)
+└── pruebas/            las cinco suites + probar.command
 ```
+
+El corazón es **`js/bombo.js`**. Todo el material —escalones, tarjetas, trucos,
+enunciados y problemas de prueba— se normaliza ahí a una misma forma de carta, y
+a partir de ese momento la ruleta no necesita saber de qué tipo es lo que ha
+sacado. Añadir un sexto material es escribir un normalizador más.
+
+### Rutas
+
+```
+/                portada          /ruleta        la ruleta
+/bombo           armar el bombo   /quiz          ronda relámpago
+/s/:id           una sección      /mapa          grafo de dependencias
+/ejercicios      la lista         /ej/:n  /pr/:n  un ejercicio o problema
+/trucos          el recetario     /pruebas  /prueba/:id   pruebas pasadas
+/temas           temas de mesa    /ajustes       ajustes y "qué es esto"
+/ref/:id         salta al teorema, definición o lema con ese id
+```
+
+Las rutas viejas (`/gambler`, `/repaso`, `/tienda`, `/stats`, `/nota`) redirigen
+o caen en la portada, para no romper enlaces que anden por ahí.
 
 ### Pruebas
 
 **Doble clic en `pruebas/probar.command`** (o `./pruebas/probar.command`).
 
-Son cuatro suites que se ejecutan de verdad, sin navegador, usando JavaScriptCore
+Son cinco suites que se ejecutan de verdad, sin navegador, usando JavaScriptCore
 (`osascript -l JavaScript`) porque en este Mac no hay Node:
 
 - `probar.py` — **contenido**: que las 5 secciones estén completas, que toda
@@ -361,27 +347,36 @@ Son cuatro suites que se ejecutan de verdad, sin navegador, usando JavaScriptCor
   estén cuadradas, que los ejercicios vayan del 1 al 39 con pista y esqueleto,
   que ninguna tarjeta esté rota o duplicada, y que el mini-markdown **no rompa
   ninguna fórmula LaTeX**.
-- `probar_bucle.py` — **bucle de juego**: la programación del SRS crece al
-  acertar y se reinicia al fallar, el factor de facilidad respeta su suelo,
-  las fichas nunca quedan en negativo, los niveles avisan una sola vez, la racha
-  se salva con un congelador a un día y se rompe a dos, la cola respeta el tope
-  diario, los logros no se pagan dos veces, **un escalón no se puede cobrar dos
-  veces desmarcándolo**, el bono diario paga exactamente lo que anuncia, y
-  exportar/importar restaura la partida — también desde una copia vieja o a
-  medias.
-- `probar_sensorial.py` — **sonidos y efectos**: lanza los 35 sonidos contra un
+- `probar_bombo.py` — **el motor de la ruleta**: que los cinco materiales se
+  normalicen a cartas con pregunta y respuesta no vacías e id único, que los
+  filtros crucen bien (incluida la regla de que un truco no se cae por filtrar
+  dificultad), que el **código de la URL vaya y vuelva sin perder nada** —rangos
+  incluidos—, que un enlace roto no reviente la app, que el código no lleve
+  caracteres que la URL tendría que escapar, y que los pesos sesguen de verdad
+  hacia lo fallado.
+- `probar_vistas.py` — **las vistas, pintadas de verdad**. Es un enlazador en
+  miniatura: envuelve cada módulo en su propio ámbito, resuelve los `import`
+  contra el módulo que toca (con enlaces vivos, que es lo único que deja pasar
+  el ciclo entre `viz/index.js` y las visualizaciones) y ejecuta **74 pantallas**
+  contra un DOM de mentira: las 5 secciones, los 46 ejercicios y problemas, cada
+  prueba pasada y la ruleta con cada material. Falla si alguna revienta, si
+  apenas pinta nada, o si escribe **`undefined`**, `NaN` o `[object Object]` en
+  el HTML — que es exactamente lo que deja un campo que se creía que existía.
+- `probar_sensorial.py` — **sonidos y efectos**: lanza los 30 sonidos contra un
   Web Audio de mentira y comprueba que ninguno peta, que todos emiten algo, que
   cada nodo que arranca también para (sin fugas), que apagar *Sonido de la
   interfaz* calla el chrome **pero no las recompensas**, y que cada efecto visual
   crea sus nodos y **los limpia** al terminar.
-- `probar_modulos.py` — **el grafo de módulos**, que es lo que nadie más mira.
-  Las otras suites empaquetan a mano unos pocos ficheros, así que las vistas y
-  las visualizaciones no las carga ningún test: un `import` mal escrito o un
-  paréntesis de más solo se descubriría abriendo la app. Esta hace de enlazador:
-  comprueba que los 40 módulos **parsean**, que las 144 importaciones apuntan a
-  un fichero que existe y que **cada nombre importado lo exporta de verdad** el
-  fichero de origen. Y una regla de bucle: toda vista que reparta premios tiene
-  que registrar la actividad del día (si no, la racha no sube nunca).
+- `probar_modulos.py` — **el grafo de módulos y el CSS**: que los 37 módulos
+  parsean, que las 111 importaciones apuntan a un fichero que existe y que cada
+  nombre importado lo exporta de verdad el fichero de origen. Más dos reglas
+  propias de esta versión:
+  - **ningún módulo puede mencionar `localStorage`, `sessionStorage`,
+    `indexedDB` ni `document.cookie`**. Si alguien "arregla" el que no se guarde
+    el tema, esta prueba salta;
+  - **toda clase que el JS pinta tiene que tener CSS** (con una lista corta de
+    contenedores exentos). Caza el caso feo de borrar un bloque de estilos que
+    resulta que compartían dos pantallas: nada peta, solo se ve mal.
 
 Cualquier cambio en `content/` o en la lógica debería dejarlas en verde.
 
@@ -432,6 +427,7 @@ Reglas: el `id` empieza siempre por la clave del ejercicio, los escalones van en
 orden de dificultad creciente y el último debe dejar al lector a un paso del
 enunciado original. El `ctx` es obligatorio y debe bastarse solo: si al tapar
 todo menos `ctx` y `q` la pregunta deja de tener sentido, al montaje le falta
-algo — el Full Gambler saca los escalones sueltos y sin vecinos. Añadir o quitar escalones no requiere tocar nada más: la
-barra de progreso, el contador de la lista y el total de la portada se calculan
-solos a partir del array.
+algo — la ruleta saca los escalones sueltos y sin vecinos.
+
+Añadir o quitar escalones no requiere tocar nada más: los contadores del bombo,
+de la lista y de la portada se calculan solos a partir del array.

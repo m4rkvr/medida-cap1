@@ -85,6 +85,18 @@ def exportaciones(src):
     return fuera
 
 
+def sin_comentarios(src):
+    """Vacía los comentarios conservando los saltos de línea.
+
+    Hace falta para poder buscar código de verdad sin que salten los propios
+    comentarios que explican por qué ese código no está: media app documenta
+    que aquí no se usa `localStorage`.
+    """
+    def vaciar(m):
+        return re.sub(r"[^\n]", " ", m.group(0))
+    return re.sub(r"/\*[\s\S]*?\*/|//[^\n]*", vaciar, src)
+
+
 # ------------------------------------------------------ 1. todo módulo parsea
 
 def limpiar(src):
@@ -106,6 +118,44 @@ def parsea(ruta):
                        capture_output=True, text=True)
     os.remove(tmp)
     return ((r.stdout or '') + (r.stderr or '')).strip()
+
+
+# ------------------------------------------------- 5. las clases tienen estilo
+
+# Contenedores y grupos de SVG que no llevan ni tienen que llevar reglas: están
+# ahí para agrupar o para que el JS los encuentre, no para pintar nada.
+SIN_ESTILO_A_PROPOSITO = {
+    'aristas', 'nodos', 'omega',                      # grupos del SVG del mapa
+    'bo-cuerpo', 'gb-mesa', 'pb-problemas', 'quiz-mesa',   # contenedores
+    'ejercicio', 'prueba', 'trucos', 'tienda', 'vacio-404',  # marcas de página
+    'quiz-carta', 'pb-enunciado', 'hud-stat-val', 'tema-ico',
+}
+
+
+def clases_sin_estilo():
+    css = ''
+    for f in sorted(glob.glob(os.path.join(RAIZ, 'css', '*.css'))):
+        s = open(f, encoding='utf-8').read()
+        if s.count('{') != s.count('}'):
+            return [f"css/{os.path.basename(f)}: las llaves no cuadran "
+                    f"({s.count('{')} abiertas, {s.count('}')} cerradas)"]
+        css += s
+    definidas = set(re.findall(r'\.([a-zA-Z][\w-]*)', css))
+
+    usadas = {}
+    for ruta in sorted(glob.glob(os.path.join(RAIZ, 'js', '**', '*.js'), recursive=True)
+                       + [os.path.join(RAIZ, 'index.html')]):
+        rel = os.path.relpath(ruta, RAIZ)
+        # Solo los `class="…"` literales: los que llevan `${…}` dentro se saltan,
+        # porque ahí el nombre lo decide el JS y no se puede leer estáticamente.
+        for m in re.finditer(r'class="([^"$]*)"', open(ruta, encoding='utf-8').read()):
+            for c in m.group(1).split():
+                if re.fullmatch(r'[a-zA-Z][\w-]*', c):
+                    usadas.setdefault(c, rel)
+
+    return [f"{usadas[c]}: pinta la clase '{c}' y no hay ninguna regla CSS para ella"
+            for c in sorted(usadas)
+            if c not in definidas and c not in SIN_ESTILO_A_PROPOSITO]
 
 
 # ------------------------------------------------------------------ la revisión
@@ -141,17 +191,30 @@ def main():
                 if n not in cache[rel]:
                     fallos.append(f"{ruta}: importa '{n}' de {rel}, que no lo exporta")
 
-    # Quien paga, cuenta como actividad del día: si no, la racha no sube nunca
-    # aunque te pases la tarde resolviendo (era el caso de views/exercises.js).
-    # La tienda está exenta a propósito: gastar en un tema no es estudiar.
-    EXENTAS = {'js/views/shop.js'}
+    # La promesa de esta app: no guarda nada de nadie. Es fácil de romper sin
+    # querer —una línea de localStorage "para recordar el tema" y ya está—, así
+    # que se comprueba aquí, sobre todos los módulos, en vez de confiar en la
+    # memoria. Si alguna vez hace falta guardar algo de verdad, este es el sitio
+    # donde discutirlo, no un `catch` suelto en una vista.
+    PROHIBIDO = re.compile(r"\b(localStorage|sessionStorage|indexedDB|document\.cookie)\b")
     for ruta in lista:
-        if not ruta.startswith('js/views/') or ruta in EXENTAS:
-            continue
-        src = leer(ruta)
-        paga = re.search(r"\b(sumarFichas|sumarXP)\s*\(", src)
-        if paga and 'marcarActividad(' not in src:
-            fallos.append(f"{ruta}: reparte premios pero nunca llama a marcarActividad()")
+        for i, linea in enumerate(sin_comentarios(leer(ruta)).split('\n'), 1):
+            if PROHIBIDO.search(linea):
+                fallos.append(f"{ruta}:{i}: usa almacenamiento del navegador — "
+                              f"esta app no guarda nada")
+
+    # Y nadie puede seguir importando los módulos de la época del progreso.
+    MUERTOS = ('store.js', 'srs.js', 'psico.js', 'logros.js', 'nota.js', 'config.js')
+    for ruta in lista:
+        for de, _ in importaciones(leer(ruta)):
+            if os.path.basename(de) in MUERTOS:
+                fallos.append(f"{ruta}: importa '{de}', que ya no existe")
+
+    # Toda clase que el JS pinta tiene que tener CSS, o estar en la lista de las
+    # que a propósito no lo necesitan. Es lo que caza el caso feo: borrar una
+    # sección de CSS que resulta que compartían dos pantallas, y no enterarse
+    # porque nada peta — solo se ve mal.
+    fallos.extend(clases_sin_estilo())
 
     print(json.dumps({
         'modulos': len(lista),

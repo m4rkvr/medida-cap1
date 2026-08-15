@@ -3,7 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Medida · Cap. 1</title>
+<title>Medida · Cap. 1 de Stein &amp; Shakarchi</title>
+<meta name="description" content="El Capítulo 1 de Real Analysis (Stein &amp; Shakarchi), la medida de Lebesgue, explicado en español: teoría, 46 ejercicios con solución, un recetario de trucos y una ruleta de repaso que armas tú. Sin cuentas y sin guardar nada.">
+<meta name="color-scheme" content="dark">
+<meta property="og:title" content="Medida · Capítulo 1 de Stein &amp; Shakarchi">
+<meta property="og:description" content="La medida de Lebesgue en español: teoría, ejercicios resueltos, trucos y una ruleta de repaso. Sin cuentas.">
+<meta property="og:type" content="website">
 <link rel="stylesheet" href="css/base.css">
 <link rel="stylesheet" href="css/notion.css">
 <link rel="stylesheet" href="css/game.css">
@@ -26,24 +31,14 @@
 
   <div class="hud-spacer"></div>
 
-  <div class="hud-stat" id="hudStreak" title="Racha diaria">
-    <span class="hud-stat-icon">🔥</span>
-    <span class="hud-stat-val" data-streak>0</span>
-  </div>
+  <a class="hud-stat hud-bombo" id="hudBombo" href="#/bombo"
+     title="Cartas en el bombo de la ruleta · pulsa para elegir qué entra">
+    <span class="hud-stat-icon">🎲</span>
+    <span class="hud-stat-val" data-bombo>0</span>
+    <span class="hud-stat-etq">en el bombo</span>
+  </a>
 
-  <div class="hud-stat hud-chips" id="hudChips" title="Yenes · se ganan resolviendo">
-    <span class="hud-stat-icon">💴</span>
-    <span class="hud-stat-val" data-chips>0</span>
-  </div>
-
-  <div class="hud-level" id="hudLevel" title="Rango y experiencia">
-    <div class="hud-level-top">
-      <span class="hud-level-rank" data-rank>Novato de conjuntos</span>
-      <span class="hud-level-num" data-level>1</span>
-    </div>
-    <div class="hud-xpbar"><i data-xpfill style="width:0%"></i></div>
-  </div>
-
+  <a class="hud-icon" href="#/temas" title="Temas de mesa">🎨</a>
   <button id="muteBtn" class="hud-icon" title="Silenciar (s)">🔊</button>
 </header>
 
