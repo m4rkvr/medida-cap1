@@ -159,15 +159,37 @@ una persona identificada a la que llevarle la cuenta.
 Todo está sintetizado con la Web Audio API: **cero archivos que cargar**. Son
 osciladores, ruido filtrado y envolventes.
 
-**Al pulsar.** Cada botón devuelve una *onda* que sale del punto exacto del dedo
-y un "tock" de dos capas —el chasquido del contacto y un cuerpo cortísimo que le
-da peso—, con el tono ligeramente aleatorio para que doscientos clicks seguidos
-no suenen a metrónomo. Los botones de acción (dorados y mint) suenan más graves y
-llenos, y al pasar el ratón les cruza un **barrido de luz**. Los filtros y la
-barra lateral hacen un tick; lo deshabilitado hace un zumbido seco en vez de
-callarse. Pasar el ratón por encima produce un **roce** casi inaudible, limitado
-a uno cada 90 ms: es lo que hacen las máquinas de sala, responder *antes* de que
-decidas.
+Hay **dos familias** y conviene no mezclarlas. El **casino** (monedas, rodillos,
+jackpot, aplauso) se hace con osciladores ásperos y ruido de banda estrecha: una
+tragaperras tiene que sonar a tragaperras. La **interfaz** se hace con madera.
+
+**La interfaz.** Cada botón devuelve una *onda* que sale del punto exacto del
+dedo y una **nota**: fundamental, un armónico flojo en 3,01×, ataque de 10–14 ms
+y un lowpass que se va cerrando mientras cae, como hace cualquier objeto físico.
+Todas las notas salen de una **pentatónica de La menor**, cuya gracia es que no
+tiene ninguna combinación fea — dos notas cualesquiera suenan bien juntas, así
+que doscientos clicks seguidos no llegan a cansar. Por debajo va una sala
+pequeña (un eco corto realimentado) para que nada suene pegado a la oreja.
+
+> La primera versión usaba ruido blanco por un **bandpass estrecho** (Q entre 2
+> y 3,5) a 2,6–5,2 kHz con ataque de 4 ms. Una banda fina alrededor de 3 kHz es
+> literalmente lo que suena al golpear una chapa, y por debajo de unos 8 ms de
+> ataque el oído lo lee como un impacto y no como algo que suena. `probar_sensorial.py`
+> guarda ahora la frontera para que no vuelva a pasar.
+
+**Las visualizaciones suenan.** Cada paso de una escena toca **un grado de la
+escala**, así que recorrer una de ocho pasos toca `D4 E4 G4 A4 C5 D5 E5 G5` —una
+escala ascendente— y volver atrás la toca al revés; el último añade la tercera
+por encima para que se oiga que se acabó. Debajo va un soplo de aire que barre
+en el sentido del movimiento y dura lo que dure la animación: casi no se
+escucha, se siente. Y los deslizadores no hacen clic — **la nota sigue al
+valor**, cuantizada a la escala, así que afinar una malla sube la nota y se oye
+hacia dónde va sin mirar el número.
+
+Pasar el ratón por encima produce un **roce** casi inaudible, limitado a uno
+cada 90 ms: es lo que hacen las máquinas de sala, responder *antes* de que
+decidas. Los botones de acción suenan a dos notas, y lo deshabilitado da una
+nota grave y sorda — dice «no» sin regañar.
 
 Nada de esto se enganchó botón a botón. Hay una **capa global** en `main.js` que
 escucha en `document`: la onda en `pointerdown` (esperar al `click` se siente
@@ -256,10 +278,31 @@ Dentro de la ruleta, estas mandan sobre las globales:
 | **§5 Brunn–Minkowski** | Teorema 5.1 y la isoperimétrica |
 | **§6–§7** | Los 39 ejercicios y los 7 problemas, con la pista original del libro y un esqueleto de solución |
 
-Además hay cinco **visualizaciones interactivas** (descomposición diádica de un
-abierto, construcción de Cantor y de los Cantor gordos, trasladados de Vitali,
-la joroba viajera de Egorov, la escalera $\varphi_k \nearrow f$) y un **mapa de
-dependencias** clicable entre los 33 resultados del capítulo.
+Además hay **16 visualizaciones**, un **mapa de dependencias** clicable entre los
+33 resultados del capítulo, y una **galería** (`#/viz`) donde se ven todas
+seguidas.
+
+### Las visualizaciones son escenas narradas
+
+No son dibujos con un deslizador: cada una es una **secuencia de pasos**, y cada
+paso trae una frase que dice qué mirar y un estado al que el motor va
+interpolando. Se avanza con ◀ ▶, o se le da a **reproducir** y va sola. El
+último paso suelta el deslizador para trastear.
+
+Lo que se graba no es el dibujo final, es el movimiento de uno a otro — ver la
+factura de un recubrimiento bajar hacia el área sin llegar nunca dice lo que es
+un ínfimo mucho mejor que la palabra «ínfimo».
+
+| §1 | `rejilla` los Lemas 1.1 y 1.2 en un dibujo · `cubos` la descomposición diádica · `cantor` |
+| §2 | `cubrir` la definición de $m_*$ como una subasta · `epsilon` el truco del $\varepsilon 2^{-j}$ · `distancia` por qué «disjuntos» no basta |
+| §3 | `hiperbola` dos cerrados a distancia cero · `continuidad` · `littlewood` · `invariancia` · `vitali` |
+| §4 | `niveles` los conjuntos de nivel · `limites` las continuas no aguantan límites · `simples` · `egorov` |
+| §5 | `minkowski` $A+B$ y Brunn–Minkowski |
+
+El motor está en **`js/viz/lienzo.js`** y su cabecera lleva las reglas que hay
+que respetar al escribir una escena nueva. La más importante: `dibujar` es una
+función **pura** del estado al SVG, y el primer fotograma se pinta de forma
+síncrona — la animación es una mejora encima, nunca un requisito.
 
 ---
 
@@ -273,7 +316,7 @@ La única excepción es a propósito: la selección del bombo va en la URL
 (`#/ruleta?b=…`), que es lo que la hace sobrevivir a una recarga y, sobre todo,
 compartible.
 
-No es una promesa de palabra: `pruebas/probar_modulos.py` revisa los 37 módulos
+No es una promesa de palabra: `pruebas/probar_modulos.py` revisa los 51 módulos
 y **falla si alguno menciona `localStorage`, `sessionStorage`, `indexedDB` o
 `document.cookie`**.
 
@@ -297,12 +340,13 @@ casino-medida/
 │   ├── bombo.js        el motor: normaliza los 5 materiales, filtra, codifica
 │   │                   la URL y sortea con pesos de sesión
 │   ├── router.js       router de hash
-│   ├── audio.js        30 sonidos de casino sintetizados
+│   ├── audio.js        32 sonidos sintetizados: madera para la interfaz,
+│   │                   casino para los premios
 │   ├── fx.js           ondas, chispas, aros, confeti, carteles, toasts
 │   ├── math.js         MathJax + mini-markdown
 │   ├── temas.js        los 6 temas y su capa de partículas
-│   ├── views/          una vista por ruta (12)
-│   └── viz/            las 5 visualizaciones SVG
+│   ├── views/          una vista por ruta (13)
+│   └── viz/            lienzo.js (el motor) + las 16 escenas SVG
 ├── content/            TODO el material del capítulo, como datos
 │   ├── index.js        árbol del capítulo, índice de refs, grafo de `usa:`
 │   ├── s1…s5.js        la teoría, en bloques
@@ -312,7 +356,7 @@ casino-medida/
 │   ├── pruebas.js      las interrogaciones con la solución del profesor
 │   └── cards.js        las tarjetas de repaso
 ├── vendor/tex-svg.js   MathJax vendorizado (2,2 MB, para trabajar sin conexión)
-└── pruebas/            las cinco suites + probar.command
+└── pruebas/            las seis suites + probar.command
 ```
 
 El corazón es **`js/bombo.js`**. Todo el material —escalones, tarjetas, trucos,
@@ -326,6 +370,7 @@ sacado. Añadir un sexto material es escribir un normalizador más.
 /                portada          /ruleta        la ruleta
 /bombo           armar el bombo   /quiz          ronda relámpago
 /s/:id           una sección      /mapa          grafo de dependencias
+/viz             galería visual
 /ejercicios      la lista         /ej/:n  /pr/:n  un ejercicio o problema
 /trucos          el recetario     /pruebas  /prueba/:id   pruebas pasadas
 /temas           temas de mesa    /ajustes       ajustes y "qué es esto"
@@ -339,7 +384,7 @@ o caen en la portada, para no romper enlaces que anden por ahí.
 
 **Doble clic en `pruebas/probar.command`** (o `./pruebas/probar.command`).
 
-Son cinco suites que se ejecutan de verdad, sin navegador, usando JavaScriptCore
+Son seis suites que se ejecutan de verdad, sin navegador, usando JavaScriptCore
 (`osascript -l JavaScript`) porque en este Mac no hay Node:
 
 - `probar.py` — **contenido**: que las 5 secciones estén completas, que toda
@@ -357,17 +402,31 @@ Son cinco suites que se ejecutan de verdad, sin navegador, usando JavaScriptCore
 - `probar_vistas.py` — **las vistas, pintadas de verdad**. Es un enlazador en
   miniatura: envuelve cada módulo en su propio ámbito, resuelve los `import`
   contra el módulo que toca (con enlaces vivos, que es lo único que deja pasar
-  el ciclo entre `viz/index.js` y las visualizaciones) y ejecuta **74 pantallas**
-  contra un DOM de mentira: las 5 secciones, los 46 ejercicios y problemas, cada
-  prueba pasada y la ruleta con cada material. Falla si alguna revienta, si
-  apenas pinta nada, o si escribe **`undefined`**, `NaN` o `[object Object]` en
-  el HTML — que es exactamente lo que deja un campo que se creía que existía.
-- `probar_sensorial.py` — **sonidos y efectos**: lanza los 30 sonidos contra un
+  el ciclo que había entre `viz/index.js` y las visualizaciones) y ejecuta
+  **91 pantallas** contra un DOM de mentira: las 5 secciones, los 46 ejercicios
+  y problemas, cada prueba pasada, la ruleta con cada material, la galería y
+  **cada una de las 16 visualizaciones**. Falla si alguna revienta, si apenas
+  pinta nada, o si escribe **`undefined`**, `NaN` o `[object Object]` en el HTML
+  — que es exactamente lo que deja un campo que se creía que existía. También
+  comprueba que todo bloque `{t:'viz', name}` del contenido apunte a una
+  visualización registrada: una errata ahí no revienta nada, solo deja un hueco.
+- `probar_escenas.py` — **la animación, fotograma a fotograma**. La suite de
+  vistas solo llega a ver el primer fotograma, porque el DOM de mentira tiene un
+  `requestAnimationFrame` que devuelve 0 y no llama nunca; o sea que lo que da
+  sentido a estas visualizaciones no lo miraba nadie. Esta le pone al motor un
+  reloj adelantable a mano y una cola de rAF gobernable, y comprueba que haya
+  fotogramas intermedios, que los números interpolen dentro de objetos y arrays
+  anidados, que el último cierre **exacto** en el destino, y que el bucle **se
+  pare al desmontar la vista** — si no, cada visita a una sección deja un rAF
+  girando hasta que se cierre la pestaña.
+- `probar_sensorial.py` — **sonidos y efectos**: lanza los 32 sonidos contra un
   Web Audio de mentira y comprueba que ninguno peta, que todos emiten algo, que
   cada nodo que arranca también para (sin fugas), que apagar *Sonido de la
   interfaz* calla el chrome **pero no las recompensas**, y que cada efecto visual
-  crea sus nodos y **los limpia** al terminar.
-- `probar_modulos.py` — **el grafo de módulos y el CSS**: que los 37 módulos
+  crea sus nodos y **los limpia** al terminar. Y guarda la frontera entre las dos
+  familias de sonido: **ninguno de los 15 sonidos de interfaz puede volver a
+  llamar a `ruido()` o `tono()`**, que es lo que los hacía sonar a metal.
+- `probar_modulos.py` — **el grafo de módulos y el CSS**: que los 51 módulos
   parsean, que las 111 importaciones apuntan a un fichero que existe y que cada
   nombre importado lo exporta de verdad el fichero de origen. Más dos reglas
   propias de esta versión:

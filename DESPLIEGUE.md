@@ -23,7 +23,7 @@ Importa entenderlo porque explica por qué desplegarlo es tan fácil:
 | **Base de datos** | No hay. |
 | **Cuentas** | No hay. Nadie se registra, nadie inicia sesión. |
 | **Datos de usuario** | Ninguno. La página no escribe en `localStorage`, no pone cookies, no manda analíticas. Hay una prueba automática que lo verifica (`pruebas/probar_modulos.py`). |
-| **Peso** | ~2,8 MB, de los cuales 2,2 MB son MathJax. |
+| **Peso** | ~3,0 MB, de los cuales 2,2 MB son MathJax. |
 | **Dependencias externas en tiempo de ejecución** | Ninguna. MathJax va dentro (`vendor/tex-svg.js`); si el CDN del mundo se cae, la página sigue funcionando. |
 
 Consecuencia práctica: **cualquier sitio capaz de servir archivos estáticos
@@ -183,7 +183,7 @@ la versión buena.
 
 ```bash
 # editas lo que sea
-./pruebas/probar.command       # que las cinco suites sigan en verde
+./pruebas/probar.command       # que las seis suites sigan en verde
 git add -A
 git commit -m "Añado el ejercicio tal"
 git push
