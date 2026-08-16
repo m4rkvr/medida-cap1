@@ -83,6 +83,9 @@ export default {
       trampa:
         r`Este lema es el que hace que $m_*(Q) = |Q|$ para un cubo cerrado no sea trivial: es lo que impide que un recubrimiento astuto "ahorre" volumen.` },
 
+    { t: 'viz', name: 'rejilla', titulo: 'Los dos lemas, en un solo dibujo',
+      pie: 'Las dos demostraciones son el mismo movimiento —prolongar los lados hasta formar una rejilla— y solo se separan al final: si los conjuntos de índices $J_k$ son disjuntos, cada pieza se cuenta una vez y sale la igualdad; si se solapan, alguna se cuenta de más y sale el $\\le$.' },
+
     { t: 'h', txt: 'La estructura de los conjuntos abiertos' },
 
     { t: 'thm', id: 'thm-1.3', kind: 'teorema', num: '1.3', nombre: 'Abiertos de la recta',

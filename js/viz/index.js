@@ -12,16 +12,25 @@
    tabla a mano.
    ============================================================ */
 
+import { rejilla } from './rejilla.js';
 import { cubos } from './cubos.js';
 import { cantor } from './cantor.js';
 import { cubrir } from './cubrir.js';
 import { epsilon } from './epsilon.js';
 import { distancia } from './distancia.js';
+import { hiperbola } from './hiperbola.js';
+import { continuidad } from './continuidad.js';
+import { littlewood } from './littlewood.js';
+import { invariancia } from './invariancia.js';
 import { vitali } from './vitali.js';
 import { egorov } from './egorov.js';
 import { simples } from './simples.js';
 
 export const VIZ = [
+  { id: 'rejilla', fn: rejilla, sec: 's1', ref: 'lema-1.1',
+    titulo: 'La rejilla de los Lemas 1.1 y 1.2',
+    que: 'Prolongar los lados y contar piezas. Si ninguna se repite hay igualdad; si alguna se repite, ≤.' },
+
   { id: 'cubos', fn: cubos, sec: 's1', ref: 'thm-1.4',
     titulo: 'Descomposición diádica',
     que: 'El algoritmo del Teorema 1.4 corriendo de verdad: aceptar, descartar, bisecar.' },
@@ -41,6 +50,22 @@ export const VIZ = [
   { id: 'distancia', fn: distancia, sec: 's2', ref: 'obs-4',
     titulo: 'Distancia positiva, no solo disjuntos',
     que: 'Cuando los cubos caben en la franja, el recubrimiento se parte solo. Con d = 0 ya no.' },
+
+  { id: 'hiperbola', fn: hiperbola, sec: 's3', ref: 'lema-3.1',
+    titulo: 'Dos cerrados a distancia cero',
+    que: 'La rama xy = 1 y el eje x. La cámara se aleja y el hueco se va a cero sin llegar.' },
+
+  { id: 'continuidad', fn: continuidad, sec: 's3', ref: 'cor-3.3',
+    titulo: 'Continuidad de la medida',
+    que: 'Creciente siempre funciona. Decreciente necesita medida finita, y (k, ∞) enseña por qué.' },
+
+  { id: 'littlewood', fn: littlewood, sec: 's3', ref: 'thm-3.4',
+    titulo: 'Casi una unión finita de cubos',
+    que: 'El primer principio de Littlewood, con la diferencia simétrica pintada exacta.' },
+
+  { id: 'invariancia', fn: invariancia, sec: 's3', ref: null,
+    titulo: 'Traslación, dilatación, reflexión',
+    que: 'Las tres llevan cubos en cubos. De ahí sale el δᵈ, y de ahí el exponente de Brunn–Minkowski.' },
 
   { id: 'vitali', fn: vitali, sec: 's3', ref: 'thm-3.6',
     titulo: 'Los trasladados de Vitali',

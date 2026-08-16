@@ -134,9 +134,11 @@ ORDEN = [
     'js/estado.js', 'js/math.js', 'js/audio.js', 'js/fx.js', 'js/router.js',
     'js/temas.js', 'js/bombo.js',
     'js/viz/lienzo.js',
-    'js/viz/cantor.js', 'js/viz/cubos.js', 'js/viz/cubrir.js',
-    'js/viz/distancia.js', 'js/viz/egorov.js', 'js/viz/epsilon.js',
-    'js/viz/simples.js', 'js/viz/vitali.js', 'js/viz/index.js',
+    'js/viz/cantor.js', 'js/viz/continuidad.js', 'js/viz/cubos.js',
+    'js/viz/cubrir.js', 'js/viz/distancia.js', 'js/viz/egorov.js',
+    'js/viz/epsilon.js', 'js/viz/hiperbola.js', 'js/viz/invariancia.js',
+    'js/viz/littlewood.js', 'js/viz/rejilla.js', 'js/viz/simples.js',
+    'js/viz/vitali.js', 'js/viz/index.js',
     'js/views/comun.js', 'js/views/portada.js', 'js/views/page.js', 'js/views/exercises.js',
     'js/views/ruleta.js', 'js/views/bombo.js', 'js/views/map.js',
     'js/views/temas.js', 'js/views/trucos.js', 'js/views/quiz.js',
@@ -334,6 +336,34 @@ for (var mk in MATERIALES) {
   })(mk);
 }
 
+/* Los bloques {t:'viz', name} del contenido tienen que apuntar a algo que
+   existe. Una errata ahi no revienta: `montarViz` no encuentra el nombre y se
+   va sin decir nada, y en la pagina queda un hueco con su titulo y su pie
+   pero sin dibujo. Es el fallo mas silencioso que puede tener esta parte. */
+(function () {
+  var registradas = {}, usadas = {};
+  for (var i = 0; i < VIZ.length; i++) registradas[VIZ[i].id] = true;
+  for (var s = 0; s < SECCIONES.length; s++) {
+    var bs = SECCIONES[s].bloques;
+    for (var b = 0; b < bs.length; b++) {
+      if (bs[b].t !== 'viz') continue;
+      usadas[bs[b].name] = SECCIONES[s].id;
+      if (!registradas[bs[b].name]) {
+        fallos.push('contenido: ' + SECCIONES[s].id + ' pide la visualizacion "' +
+                    bs[b].name + '", que no esta en el registro');
+      }
+    }
+  }
+  for (var k = 0; k < VIZ.length; k++) {
+    if (!usadas[VIZ[k].id]) {
+      fallos.push('viz "' + VIZ[k].id + '": registrada pero ninguna seccion la enlaza');
+    }
+    if (VIZ[k].ref && !REFS.has(VIZ[k].ref)) {
+      fallos.push('viz "' + VIZ[k].id + '": dice ilustrar "' + VIZ[k].ref + '", que no existe');
+    }
+  }
+})();
+
 /* TODAS las visualizaciones, una por una.
 
    Hasta ahora ninguna se ejecutaba nunca aqui: `vistaSeccion` las monta con
@@ -381,7 +411,7 @@ def main():
 
     # Solo la sonda necesita nombres globales, y solo los que va a llamar.
     GLOBALES = {
-        'content/index.js': ['SECCIONES'],
+        'content/index.js': ['SECCIONES', 'REFS'],
         'content/ejercicios.js': ['EJERCICIOS', 'PROBLEMAS'],
         'content/pruebas.js': ['PRUEBAS'],
         'js/bombo.js': ['BARAJA', 'MATERIALES'],

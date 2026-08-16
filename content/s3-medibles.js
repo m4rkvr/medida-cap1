@@ -71,6 +71,9 @@ export default {
       usa: [],
       trampa: r`**Hace falta que uno sea compacto.** Dos cerrados disjuntos pueden estar a distancia $0$: en $\mathbb{R}^2$, la hipérbola $xy=1$ y el eje $x$.` },
 
+    { t: 'viz', name: 'hiperbola', titulo: 'Por qué uno tiene que ser compacto',
+      pie: 'La rama de $xy=1$ y el eje $x$ son cerrados y disjuntos, y su distancia es cero. Aléjate y mira el hueco $1/x$ bajar sin llegar nunca: eso es un ínfimo que no se alcanza. Con un trozo **acotado** de la rama sí hay mínimo, y está en el extremo — que es lo que la compacidad garantiza.' },
+
     { t: 'h', txt: 'El teorema fundamental' },
 
     { t: 'thm', id: 'thm-3.2', kind: 'teorema', num: '3.2', nombre: 'Aditividad numerable',
@@ -107,6 +110,9 @@ export default {
       trampa:
         r`**La hipótesis de finitud en (ii) es imprescindible.** Con $E_k = (k,\infty) \subset \mathbb{R}$: $E_k \searrow \emptyset$, pero $m(E_k) = \infty$ para todo $k$ mientras que $m(\emptyset) = 0$. En el paso final de la demostración se cancela $m(E_1)$ — y $\infty - \infty$ no se cancela.` },
 
+    { t: 'viz', name: 'continuidad', titulo: 'Creciente siempre; decreciente, con condiciones',
+      pie: 'En (i) los anillos $G_k = E_k \\smallsetminus E_{k-1}$ convierten la sucesión creciente en una unión disjunta, y entonces $m(E_N)$ no es más que una suma parcial de una serie convergente. En (ii) los $E_k = (k,\\infty)$ miden todos infinito y su intersección es vacía: el límite de las medidas es ∞ y la medida del límite es 0.' },
+
     { t: 'h', txt: 'Teoremas de aproximación' },
 
     { t: 'thm', id: 'thm-3.4', kind: 'teorema', num: '3.4', nombre: 'Aproximación por conjuntos simples',
@@ -130,6 +136,9 @@ export default {
       usa: ['def-medible', 'cor-3.3', 'thm-1.4', 'obs-5'],
       trampa:
         r`(iii) y (iv) **necesitan $m(E)<\infty$**. Para (iv) es evidente: una unión finita de cubos tiene medida finita, así que nunca podría aproximar a $\mathbb{R}^d$.` },
+
+    { t: 'viz', name: 'littlewood', titulo: 'Casi una unión finita de cubos',
+      pie: 'Fíjate en que la mancha roja **no se va a cero**: se queda pegada al collar $O \\smallsetminus E$. Es exactamente lo que dice el apartado (iv) — la diferencia simétrica es $\\le \\varepsilon$, no nula — y ese ε lo eliges tú antes, al elegir el abierto $O$; el $N$ sale después.' },
 
     { t: 'callout', tono: 'idea', titulo: 'Primer principio de Littlewood', md:
       r`El apartado (iv) es la forma precisa de *"todo conjunto medible de medida finita es **casi** una unión finita de intervalos"*. Es el primero de los tres principios de Littlewood; los otros dos aparecen en §4 (Egorov y Lusin).` },
@@ -168,6 +177,9 @@ export default {
       - **Reflexión:** $-E$ es medible y $m(-E) = m(E)$.
 
       Todas salen de que estas transformaciones llevan cubos en cubos multiplicando el volumen por el factor correspondiente, y por tanto conservan recubrimientos y la definición de $m_*$. La versión con dilataciones anisótropas está en el Ejercicio 7, y con transformaciones lineales generales en el Ejercicio 8 (donde $m(L(E)) = |\det L|\, m(E)$).` },
+
+    { t: 'viz', name: 'invariancia', titulo: 'Las tres invariancias y el cubo testigo',
+      pie: 'Las tres transformaciones llevan cubos en cubos, así que llevan recubrimientos en recubrimientos y $m_*$ ni se entera. Lo único que cambia es el lado del cubo de llegada: igual al trasladar y al reflejar, multiplicado por $\\delta$ al dilatar — y de ahí el $\\delta^d$.' },
 
     { t: 'h', txt: 'Un conjunto no medible' },
 
