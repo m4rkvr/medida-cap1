@@ -2,7 +2,7 @@
    viz/cantor.js — construcción de C y de los "Cantor gordos"
    ============================================================ */
 
-import { ctrl, svgEl } from './index.js';
+import { ctrl, svgEl } from './lienzo.js';
 import * as audio from '../audio.js';
 
 const W = 600, H = 300;

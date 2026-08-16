@@ -331,6 +331,66 @@
 .viz-tab:hover { background: var(--surface-3); }
 .viz-tab.activa { background: var(--felt-500); border-color: var(--mint); color: #fff; font-weight: 600; }
 
+/* ---------- escenas narradas (js/viz/lienzo.js) ----------
+
+   El dibujo manda, la frase explica y los mandos van al final: ese orden es
+   deliberado. La barra de puntos es la única pista de "cuánto queda", así que
+   tiene que leerse de un vistazo sin robar atención al lienzo.            */
+
+.viz-escena { display: block; }
+.viz-escena .viz-info { margin-top: 10px; }
+.viz-escena .viz-info b { font-size: 14.5px; color: var(--gold); }
+
+.viz-narra {
+  margin: 12px 0 0;
+  min-height: 42px;
+  padding: 11px 14px;
+  border-left: 3px solid var(--sec-color, var(--mint));
+  background: var(--surface-3);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  font-size: 14px; line-height: 1.5; color: var(--text-2);
+}
+.viz-narra b, .viz-narra strong { color: var(--text); }
+
+.viz-nav {
+  display: flex; align-items: center; gap: 10px;
+  margin-top: 12px;
+}
+.viz-barra {
+  display: flex; align-items: center; gap: 7px;
+  flex: 1; justify-content: center;
+}
+.viz-punto {
+  width: 9px; height: 9px; flex: 0 0 9px;
+  border-radius: 50%;
+  background: var(--line);
+  border: 1px solid var(--line);
+  cursor: pointer;
+  transition: background .18s var(--ease), transform .18s var(--ease), box-shadow .18s;
+}
+.viz-punto:hover { transform: scale(1.25); }
+.viz-punto.on { background: var(--mint-deep); border-color: var(--mint-deep); }
+.viz-punto.aqui {
+  background: var(--gold); border-color: var(--gold);
+  transform: scale(1.45);
+  box-shadow: 0 0 10px rgba(242,193,78,.5);
+}
+
+.viz-play {
+  padding: 7px 14px; border-radius: 99px;
+  background: var(--surface); border: 1px solid var(--line);
+  font-size: 12.5px; font-weight: 600; color: var(--text-2);
+  white-space: nowrap;
+  transition: background .13s, border-color .13s, color .13s;
+}
+.viz-play:hover { background: var(--felt-500); color: var(--text); }
+.viz-play.sonando { background: var(--felt-500); border-color: var(--gold); color: var(--gold); }
+
+@media (max-width: 560px) {
+  .viz-nav { flex-wrap: wrap; }
+  .viz-play { order: 3; width: 100%; text-align: center; }
+}
+
 .cubos rect { animation: aparecerCubo .4s var(--ease) backwards; }
 @keyframes aparecerCubo { from { opacity: 0; transform: scale(.8); transform-origin: center; } }
 .cantor-fila, .vitali-fila { animation: deslizar .4s var(--ease) backwards; }

@@ -2,7 +2,7 @@
    viz/vitali.js — los trasladados N + r_k del conjunto de Vitali
    ============================================================ */
 
-import { ctrl, svgEl } from './index.js';
+import { ctrl, svgEl } from './lienzo.js';
 import * as audio from '../audio.js';
 
 const W = 600, H = 330;

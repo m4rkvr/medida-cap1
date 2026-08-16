@@ -4,7 +4,7 @@
    y dominio de medida infinita (la joroba se escapa).
    ============================================================ */
 
-import { ctrl, svgEl } from './index.js';
+import { ctrl, svgEl } from './lienzo.js';
 import * as audio from '../audio.js';
 
 const W = 600, H = 300;

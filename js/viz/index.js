@@ -1,5 +1,15 @@
 /* ============================================================
    viz/index.js — registro de visualizaciones
+
+   Aquí no hay lógica de dibujo: solo la lista de qué existe, qué ilustra
+   cada cosa y dónde vive. El motor y las utilidades están en `lienzo.js`,
+   que NO importa nada de esta carpeta — así el grafo de módulos no tiene
+   ciclos y `pruebas/probar_vistas.py` puede enlazarlo sin trucos.
+
+   Cada entrada lleva `ref`: el id del teorema, lema, definición u
+   observación que la visualización explica. Es lo que deja a la galería
+   (#/viz) enlazar cada dibujo con su enunciado sin mantener una segunda
+   tabla a mano.
    ============================================================ */
 
 import { cubos } from './cubos.js';
@@ -8,51 +18,38 @@ import { vitali } from './vitali.js';
 import { egorov } from './egorov.js';
 import { simples } from './simples.js';
 
-const REGISTRO = { cubos, cantor, vitali, egorov, simples };
+export const VIZ = [
+  { id: 'cubos', fn: cubos, sec: 's1', ref: 'thm-1.4',
+    titulo: 'Descomposición diádica',
+    que: 'El algoritmo del Teorema 1.4 corriendo de verdad: aceptar, descartar, bisecar.' },
+
+  { id: 'cantor', fn: cantor, sec: 's1', ref: null,
+    titulo: 'El conjunto de Cantor',
+    que: 'La longitud se va a cero y los puntos se quedan. Y los Cantor gordos, que miden más que cero.' },
+
+  { id: 'vitali', fn: vitali, sec: 's3', ref: 'thm-3.6',
+    titulo: 'Los trasladados de Vitali',
+    que: 'Copias disjuntas encajadas entre [0,1] y [−1,2]: la serie no puede sumar lo que debería.' },
+
+  { id: 'simples', fn: simples, sec: 's4', ref: 'thm-4.1',
+    titulo: 'La escalera φ_k ↗ f',
+    que: 'Truncar y rebanar, redondeando siempre hacia abajo: por eso los escalones nunca bajan.' },
+
+  { id: 'egorov', fn: egorov, sec: 's4', ref: 'thm-4.4',
+    titulo: 'Egorov: la joroba viajera',
+    que: 'Converge en cada punto y nunca uniformemente — salvo que quites un poquito.' }
+];
+
+const POR_ID = new Map(VIZ.map(v => [v.id, v]));
+
+export function viz(id) { return POR_ID.get(id) || null; }
 
 export function montarViz(nombre, host) {
-  const fn = REGISTRO[nombre];
-  if (!fn || !host) return;
-  try { fn(host); }
+  const v = POR_ID.get(nombre);
+  if (!v || !host) return;
+  try { v.fn(host); }
   catch (e) {
     console.error('viz', nombre, e);
     host.innerHTML = `<p class="muted">No se pudo dibujar esta visualización.</p>`;
   }
-}
-
-/* --------------------------------------------------- utilidades comunes */
-
-export function ctrl(host, { min, max, valor, etiqueta, alCambiar, sufijo = '' }) {
-  const barra = document.createElement('div');
-  barra.className = 'viz-ctrl';
-  barra.innerHTML = `
-    <button class="viz-btn" data-menos>−</button>
-    <div class="viz-ctrl-txt"><b data-val>${valor}</b><span>${etiqueta}</span></div>
-    <button class="viz-btn" data-mas>+</button>
-    <input type="range" min="${min}" max="${max}" value="${valor}" data-rango>`;
-  host.appendChild(barra);
-
-  const rango = barra.querySelector('[data-rango]');
-  const val = barra.querySelector('[data-val]');
-  let v = valor;
-
-  function set(nuevo) {
-    v = Math.max(min, Math.min(max, nuevo));
-    rango.value = v;
-    val.textContent = v + sufijo;
-    alCambiar(v);
-  }
-  barra.querySelector('[data-menos]').addEventListener('click', () => set(v - 1));
-  barra.querySelector('[data-mas]').addEventListener('click', () => set(v + 1));
-  rango.addEventListener('input', () => set(Number(rango.value)));
-
-  return { set, get: () => v };
-}
-
-export function svgEl(w, h, clase = '') {
-  const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-  s.setAttribute('viewBox', `0 0 ${w} ${h}`);
-  s.setAttribute('class', 'viz-svg ' + clase);
-  s.setAttribute('preserveAspectRatio', 'xMidYMid meet');
-  return s;
 }

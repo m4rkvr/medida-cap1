@@ -133,6 +133,7 @@ ORDEN = [
     'content/trucos.js', 'content/pruebas.js', 'content/examen.js',
     'js/estado.js', 'js/math.js', 'js/audio.js', 'js/fx.js', 'js/router.js',
     'js/temas.js', 'js/bombo.js',
+    'js/viz/lienzo.js',
     'js/viz/cantor.js', 'js/viz/cubos.js', 'js/viz/egorov.js',
     'js/viz/simples.js', 'js/viz/vitali.js', 'js/viz/index.js',
     'js/views/comun.js', 'js/views/portada.js', 'js/views/page.js', 'js/views/exercises.js',
@@ -332,6 +333,19 @@ for (var mk in MATERIALES) {
   })(mk);
 }
 
+/* TODAS las visualizaciones, una por una.
+
+   Hasta ahora ninguna se ejecutaba nunca aqui: `vistaSeccion` las monta con
+   `host.querySelectorAll('.pg-viz')`, y el DOM de mentira devuelve una lista
+   vacia, asi que la parte mas matematica de la app era la unica sin probar.
+   Se llama a `v.fn` DIRECTAMENTE y no a `montarViz`, porque montarViz se traga
+   la excepcion y escribe "No se pudo dibujar": el fallo pasaria de largo. */
+for (var vi = 0; vi < VIZ.length; vi++) {
+  (function (v) {
+    pintar('viz ' + v.id, function (h) { v.fn(h); });
+  })(VIZ[vi]);
+}
+
 /* Rutas que no existen: no pueden dejar la pagina en blanco, y tienen que
    ofrecer una salida en vez de un callejon. */
 function pintarNoEncontrado(nombre, fn) {
@@ -370,6 +384,7 @@ def main():
         'content/ejercicios.js': ['EJERCICIOS', 'PROBLEMAS'],
         'content/pruebas.js': ['PRUEBAS'],
         'js/bombo.js': ['BARAJA', 'MATERIALES'],
+        'js/viz/index.js': ['VIZ'],
         'js/views/portada.js': ['vistaPortada'],
         'js/views/page.js': ['vistaSeccion'],
         'js/views/exercises.js': ['vistaEjercicios', 'vistaEjercicio'],
