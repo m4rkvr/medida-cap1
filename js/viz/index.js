@@ -22,6 +22,9 @@ import { hiperbola } from './hiperbola.js';
 import { continuidad } from './continuidad.js';
 import { littlewood } from './littlewood.js';
 import { invariancia } from './invariancia.js';
+import { niveles } from './niveles.js';
+import { limites } from './limites.js';
+import { minkowski } from './minkowski.js';
 import { vitali } from './vitali.js';
 import { egorov } from './egorov.js';
 import { simples } from './simples.js';
@@ -71,13 +74,25 @@ export const VIZ = [
     titulo: 'Los trasladados de Vitali',
     que: 'Copias disjuntas encajadas entre [0,1] y [−1,2]: la serie no puede sumar lo que debería.' },
 
+  { id: 'niveles', fn: niveles, sec: 's4', ref: 'def-funcion-medible',
+    titulo: 'Los conjuntos de nivel',
+    que: 'La recta y = a baja y {f < a} se pinta en el eje. Eso es todo lo que pide la definición.' },
+
+  { id: 'limites', fn: limites, sec: 's4', ref: null,
+    titulo: 'Las continuas no aguantan límites',
+    que: 'xⁿ en [0,1]: todas continuas, el límite salta. Las medibles sí aguantan, y por eso existe la teoría.' },
+
   { id: 'simples', fn: simples, sec: 's4', ref: 'thm-4.1',
     titulo: 'La escalera φ_k ↗ f',
     que: 'Truncar y rebanar, redondeando siempre hacia abajo: por eso los escalones nunca bajan.' },
 
   { id: 'egorov', fn: egorov, sec: 's4', ref: 'thm-4.4',
     titulo: 'Egorov: la joroba viajera',
-    que: 'Converge en cada punto y nunca uniformemente — salvo que quites un poquito.' }
+    que: 'Converge en cada punto y nunca uniformemente — salvo que quites un poquito.' },
+
+  { id: 'minkowski', fn: minkowski, sec: 's5', ref: 'thm-5.1',
+    titulo: 'A + B y Brunn–Minkowski',
+    que: 'Una copia de B en cada punto de A. Y la igualdad, exactamente cuando son homotéticos.' }
 ];
 
 const POR_ID = new Map(VIZ.map(v => [v.id, v]));

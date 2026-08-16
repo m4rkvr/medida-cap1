@@ -38,6 +38,9 @@ export default {
       $$\{f < a\},\quad \{f \le a\},\quad \{f > a\},\quad \{f \ge a\} \ \text{ medibles para todo } a,$$
       y también: $f^{-1}(\mathcal{O})$ medible para todo abierto $\mathcal{O}$, o $f^{-1}(B)$ medible para todo boreliano $B$. Se pasa de unas a otras con complementos e intersecciones numerables, por ejemplo $\{f\le a\} = \bigcap_{n} \{f < a + 1/n\}$.` },
 
+    { t: 'viz', name: 'niveles', titulo: 'Lo único que pide la definición',
+      pie: 'La función tiene un salto y oscila en dos frecuencias, y a la definición le da igual: solo mira los conjuntos $\\{f < a\\}$. Fíjate en cómo el número de trozos sube y baja de forma nada obvia mientras el nivel desciende — y aun así cada uno es unión finita de intervalos. La longitud que sale en el panel es lo que se integrará en el Capítulo 2.' },
+
     { t: 'h', txt: 'Propiedades de cierre' },
 
     { t: 'tabla',
@@ -53,6 +56,9 @@ export default {
 
     { t: 'callout', tono: 'idea', titulo: 'Por qué esto justifica toda la teoría', md:
       r`Las funciones continuas **no** son cerradas por límites puntuales: un límite puntual de continuas puede ser discontinuo en todo punto. Las medibles sí lo son. Ese es el motivo estructural por el que la integral de Lebesgue tiene buenos teoremas de convergencia y la de Riemann no.` },
+
+    { t: 'viz', name: 'limites', titulo: 'El motivo estructural de toda la teoría',
+      pie: 'Cada $f_n$ es un polinomio y el límite puntual tiene un salto: la clase de las continuas se sale de sí misma con una sucesión de sus propios elementos. La de las medibles no, porque $\\{\\lim_n f_n < a\\}$ se escribe con uniones e intersecciones numerables y una σ-álgebra está cerrada justo por eso.' },
 
     { t: 'h', txt: 'Aproximación' },
 

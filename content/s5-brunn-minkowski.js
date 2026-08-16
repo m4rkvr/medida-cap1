@@ -50,6 +50,9 @@ export default {
       trampa:
         r`La hipótesis "$A+B$ medible" no se puede quitar, porque la suma de medibles puede no serlo. Con $A$, $B$ compactos o abiertos el problema desaparece y la hipótesis es automática.` },
 
+    { t: 'viz', name: 'minkowski', titulo: 'Una copia de $B$ en cada punto de $A$',
+      pie: 'Los dos conjuntos son polígonos **convexos**, y por eso el dibujo es exacto y no muestreado: para convexos $A+B$ es la envolvente convexa de las sumas de vértices. Al girar $B$ hasta alinearlo con $A$ —mismo tamaño, misma área, ahora homotético— las dos barras se igualan solas. Y ojo con creer que la suma se porta bien: con $A = \\mathcal{C}$ y $B = \\mathcal{C}/2$, dos conjuntos de medida **cero**, se obtiene $A+B \\supset [0,1]$ (Ejercicio 20).' },
+
     { t: 'callout', tono: 'idea', titulo: 'Por qué el exponente $1/d$', md:
       r`Porque $m$ escala como $m(\delta E) = \delta^d m(E)$, así que $m^{1/d}$ es **homogénea de grado 1**: se comporta como una longitud. Brunn–Minkowski dice entonces que $E \mapsto m(E)^{1/d}$ es una función **cóncava** respecto de la suma de conjuntos, exactamente como lo sería una norma.
 
