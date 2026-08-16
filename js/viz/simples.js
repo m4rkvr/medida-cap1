@@ -5,7 +5,6 @@
    ============================================================ */
 
 import { ctrl, svgEl } from './lienzo.js';
-import * as audio from '../audio.js';
 
 const W = 600, H = 320;
 const M = { l: 44, r: 18, t: 20, b: 36 };
@@ -33,7 +32,7 @@ export function simples(host) {
 
   ctrl(host, {
     min: 1, max: 6, valor: k, etiqueta: 'índice k',
-    alCambiar: v => { k = v; audio.click(); dibujar(); }
+    alCambiar: v => { k = v; dibujar(); }
   });
 
   function dibujar() {

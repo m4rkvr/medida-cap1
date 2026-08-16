@@ -3,7 +3,6 @@
    ============================================================ */
 
 import { ctrl, svgEl } from './lienzo.js';
-import * as audio from '../audio.js';
 
 const W = 600, H = 300;
 const X0 = 30, ANCHO = W - 60;
@@ -29,7 +28,7 @@ export function cantor(host) {
 
   ctrl(host, {
     min: 1, max: 8, valor: pasos, etiqueta: 'etapas',
-    alCambiar: n => { pasos = n; audio.click(); dibujar(); }
+    alCambiar: n => { pasos = n; dibujar(); }
   });
 
   let modoGordo = false;
@@ -38,7 +37,6 @@ export function cantor(host) {
     b.addEventListener('click', () => {
       tabs.querySelectorAll('.viz-tab').forEach(x => x.classList.remove('activa'));
       b.classList.add('activa');
-      audio.click();
       if (b.dataset.xi === 'gordo') { modoGordo = true; }
       else { modoGordo = false; xi = Number(b.dataset.xi); }
       dibujar();

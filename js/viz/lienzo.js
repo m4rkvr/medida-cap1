@@ -141,6 +141,11 @@ export function svgEl(w, h, clase = '') {
  * `set(v, avisar)` con `avisar = false` mueve el mando sin disparar el
  * callback: hace falta para que el deslizador siga al guion sin que el guion
  * se dispare a sí mismo.
+ *
+ * **El sonido lo pone el control, no quien lo usa.** Antes cada visualización
+ * llamaba a `audio.click()` en su callback y todas sonaban igual dieras para
+ * arriba o para abajo. Ahora la nota sigue al valor: subir el nivel de una
+ * malla sube la nota, y se oye hacia dónde va la cosa sin mirar el número.
  */
 export function ctrl(host, { min, max, valor, etiqueta, alCambiar, sufijo = '' }) {
   const barra = document.createElement('div');
@@ -157,10 +162,13 @@ export function ctrl(host, { min, max, valor, etiqueta, alCambiar, sufijo = '' }
   let v = valor;
 
   function set(nuevo, avisar = true) {
+    const antes = v;
     v = Math.max(min, Math.min(max, nuevo));
     rango.value = v;
     val.textContent = v + sufijo;
-    if (avisar) alCambiar(v);
+    if (!avisar) return;
+    if (v !== antes) audio.deslizador(max > min ? (v - min) / (max - min) : 0.5);
+    alCambiar(v);
   }
   barra.querySelector('[data-menos]').addEventListener('click', () => set(v - 1));
   barra.querySelector('[data-mas]').addEventListener('click', () => set(v + 1));
@@ -280,6 +288,7 @@ export function escena(host, guion) {
   function ir(k, { sonar = true } = {}) {
     k = Math.max(0, Math.min(pasos.length - 1, k));
     const desde = actual;
+    const adelante = k >= i;
     i = k;
     actual = pasos[k].estado;
 
@@ -287,7 +296,15 @@ export function escena(host, guion) {
     tipografiar([narra]);
     marcarPuntos();
     if (mando && pasos[k].v != null) mando.set(pasos[k].v, false);
-    if (sonar) audio.tick(0.55);
+
+    /* La nota del paso sube con el índice, así que recorrer la escena entera
+       toca una escala. Y debajo va el soplo de la transición, que dura lo que
+       dure la animación: es lo que hace que ver encogerse una malla se sienta
+       además de verse. */
+    if (sonar) {
+      audio.paso(k, pasos.length, adelante);
+      if (!quieto()) audio.transicion(ms, adelante);
+    }
 
     if (quieto()) {
       gen++;
@@ -324,11 +341,10 @@ export function escena(host, guion) {
       valor: explorar.valor, etiqueta: explorar.etiqueta,
       sufijo: explorar.sufijo || '',
       alCambiar: v => {
-        parar();
+        parar();                       // el mando manda: corta el guion en curso
         pintarPlay();
         actual = explorar.estado(v);
-        pintar(actual);
-        audio.tick(0.45);
+        pintar(actual);                // sin animar: arrastrar tiene que ir al momento
       }
     });
   }

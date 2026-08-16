@@ -5,7 +5,6 @@
    ============================================================ */
 
 import { ctrl, svgEl } from './lienzo.js';
-import * as audio from '../audio.js';
 
 const W = 600, H = 300;
 const M = { l: 46, r: 20, t: 22, b: 38 };
@@ -31,7 +30,7 @@ export function egorov(host) {
 
   ctrl(host, {
     min: 1, max: 14, valor: k, etiqueta: 'índice k de f_k',
-    alCambiar: v => { k = v; audio.click(); dibujar(); }
+    alCambiar: v => { k = v; dibujar(); }
   });
 
   tabs.querySelectorAll('.viz-tab').forEach(b => {
@@ -39,7 +38,6 @@ export function egorov(host) {
       tabs.querySelectorAll('.viz-tab').forEach(x => x.classList.remove('activa'));
       b.classList.add('activa');
       modo = b.dataset.modo;
-      audio.click();
       dibujar();
     });
   });

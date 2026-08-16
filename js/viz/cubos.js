@@ -5,7 +5,6 @@
    ============================================================ */
 
 import { ctrl, svgEl } from './lienzo.js';
-import * as audio from '../audio.js';
 
 const W = 560, H = 380;
 const LADO = 340;                  // lado del cuadrado [0,1]² en píxeles
@@ -56,7 +55,6 @@ export function cubos(host) {
     min: 0, max: 7, valor: nivel, etiqueta: 'niveles de bisección',
     alCambiar: n => {
       nivel = n;
-      audio.click();
       dibujar();
     }
   });

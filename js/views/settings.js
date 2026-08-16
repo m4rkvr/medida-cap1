@@ -34,9 +34,11 @@ export function vistaAjustes(host) {
       <label class="aj-fila">
         <span>
           <b>Sonido de la interfaz</b>
-          <em>El "tock" de los botones, el roce al pasar por encima, los barridos al cambiar
-              de página y el tono de los deslizadores. Apágalo si te distrae: los sonidos de
-              la ruleta (rodillos, campanas, premios) siguen sonando.</em>
+          <em>Las notas de los botones, el roce al pasar por encima, el aire al cambiar de
+              página, y las visualizaciones: cada paso de una escena toca un grado de una
+              escala pentatónica, así que recorrerla entera suena a melodía y los
+              deslizadores suben de nota al afinar la malla. Apágalo si te distrae: los
+              sonidos de la ruleta (rodillos, campanas, premios) siguen sonando.</em>
         </span>
         <input type="checkbox" data-sonido-ui ${AJUSTES.sonidoUI !== false ? 'checked' : ''}>
       </label>

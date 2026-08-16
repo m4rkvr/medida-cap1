@@ -32,7 +32,8 @@ Param.prototype.setTargetAtTime = function () { return this; };
 Param.prototype.cancelScheduledValues = function () { return this; };
 
 function Nodo() { this.gain = new Param(1); this.frequency = new Param(440);
-                  this.Q = new Param(1); this.detune = new Param(0); }
+                  this.Q = new Param(1); this.detune = new Param(0);
+                  this.delayTime = new Param(0); }
 Nodo.prototype.connect = function () {};
 Nodo.prototype.start = function (t) { if (!(t >= 0)) throw new Error('start(' + t + ')'); cuenta.arranques++; };
 Nodo.prototype.stop  = function (t) { if (!(t >= 0)) throw new Error('stop(' + t + ')');  cuenta.paradas++; };
@@ -49,6 +50,7 @@ Ctx.prototype.createDynamicsCompressor = function () {
   return n;
 };
 Ctx.prototype.createBufferSource = function () { cuenta.buf++; return new Nodo(); };
+Ctx.prototype.createDelay = function () { return new Nodo(); };
 Ctx.prototype.createBuffer = function (c, n) {
   var d = new Float32Array(n);
   return { getChannelData: function () { return d; } };
@@ -154,7 +156,8 @@ var LISTA = {
   botonGrande: [], tick: [1], alternar: [true], desplegar: [true],
   navegar: [], marcar: [], desmarcar: [], bloqueado: [],
   deslizador: [0.5], tambor: [0.6], sirena: [], campanaGorda: [],
-  aplauso: [0.6], contando: [8, 400]
+  aplauso: [0.6], contando: [8, 400],
+  paso: [2, 7, true], transicion: [850, true]
 };
 for (var nombre in LISTA) {
   var antes = cuenta.osc + cuenta.buf;
@@ -180,6 +183,7 @@ if (out.sonidos.roce !== 1) out.fallos.push('roce deberia sonar 1 de 3 veces, so
 AJUSTES.sonidoUI = false;
 var b0 = cuenta.osc + cuenta.buf;
 click(); botonGrande(); tick(); navegar(); desplegar(true); deslizador(0.5); bloqueado();
+paso(1, 5, true); transicion(600, true);
 out.efectos.uiApagadaEmite = cuenta.osc + cuenta.buf - b0;
 if (out.efectos.uiApagadaEmite !== 0) out.fallos.push('con sonidoUI=false la interfaz sigue sonando');
 var c0 = cuenta.osc + cuenta.buf;
@@ -241,6 +245,39 @@ out.cuenta = cuenta;
 JSON.stringify(out);
 """
 
+"""La interfaz no vuelve a sonar a metal.
+
+`ruido()` manda ruido blanco por un bandpass estrecho, y un bandpass con Q alto
+alrededor de 3 kHz es literalmente lo que suena al golpear una chapa. Era lo
+que usaban `click`, `tick` y `roce`, y a los cien clicks cansaba.
+
+La interfaz se hace ahora con `nota()` y `aire()` —madera y aire filtrado por
+un lowpass—, y el casino se queda con `tono()`/`ruido()`, que tienen que raspar
+porque una tragaperras suena así. Esta comprobación guarda la frontera: es muy
+fácil arreglar un sonido "rápido" copiando una línea de `ruido()` y devolver
+media interfaz al metal sin que nada se queje.
+"""
+INTERFAZ = ('click', 'botonGrande', 'tick', 'roce', 'alternar', 'desplegar',
+            'navegar', 'marcar', 'desmarcar', 'bloqueado', 'deslizador',
+            'paso', 'transicion', 'voltear', 'repartir')
+
+def sonidos_de_interfaz_sin_metal():
+    src = leer('js/audio.js')
+    fuera = []
+    for nombre in INTERFAZ:
+        m = re.search(r"^export function " + nombre + r"\b[\s\S]*?\n}", src, re.M)
+        if not m:
+            fuera.append(f'{nombre}: no existe en audio.js')
+            continue
+        for prohibido in ('ruido(', 'tono('):
+            if prohibido in m.group(0):
+                fuera.append(f'{nombre} usa {prohibido[:-1]}() — la interfaz va con '
+                             f'nota() y aire(), que es lo que la saco del metal')
+    return fuera
+
+
+metal = sonidos_de_interfaz_sin_metal()
+
 partes = [ENTORNO, limpiar(leer('js/estado.js')), limpiar(leer('js/audio.js')),
           limpiar(leer('js/fx.js'))]
 # el registro `sonidos` de audio.js ya los lleva todos
@@ -255,8 +292,11 @@ if pr.returncode != 0:
     print('ERROR ejecutando:'); print(pr.stderr.strip()); sys.exit(1)
 
 d = json.loads(pr.stdout.strip())
+d['fallos'].extend(metal)
 print(f"sonidos probados: {len(d['sonidos'])}   nodos de audio creados: "
       f"{d['cuenta']['osc']} osciladores + {d['cuenta']['buf']} ruidos")
+print(f"  interfaz sin ruido de banda estrecha: {len(INTERFAZ)} sonidos revisados"
+      f"{'' if not metal else ' — ' + str(len(metal)) + ' FALLAN'}")
 print('  arranques/paradas emparejados:',
       d['cuenta']['arranques'] == d['cuenta']['paradas'],
       f"({d['cuenta']['arranques']}/{d['cuenta']['paradas']})")

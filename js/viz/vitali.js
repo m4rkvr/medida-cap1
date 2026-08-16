@@ -3,7 +3,6 @@
    ============================================================ */
 
 import { ctrl, svgEl } from './lienzo.js';
-import * as audio from '../audio.js';
 
 const W = 600, H = 330;
 const X0 = 70, ANCHO = W - 100;
@@ -31,7 +30,7 @@ export function vitali(host) {
 
   ctrl(host, {
     min: 1, max: 12, valor: n, etiqueta: 'trasladados visibles',
-    alCambiar: v => { n = v; audio.click(); dibujar(); }
+    alCambiar: v => { n = v; dibujar(); }
   });
 
   function dibujar() {
