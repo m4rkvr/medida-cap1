@@ -142,6 +142,7 @@ ORDEN = [
     'js/viz/vitali.js', 'js/viz/index.js',
     'js/views/comun.js', 'js/views/portada.js', 'js/views/page.js', 'js/views/exercises.js',
     'js/views/ruleta.js', 'js/views/bombo.js', 'js/views/map.js',
+    'js/views/viz.js',
     'js/views/temas.js', 'js/views/trucos.js', 'js/views/quiz.js',
     'js/views/pruebas.js', 'js/views/settings.js',
 ]
@@ -300,6 +301,7 @@ pintar('trucos',         function (h) { vistaTrucos(h); });
 pintar('pruebas',        function (h) { vistaPruebas(h); });
 pintar('quiz',           function (h) { vistaQuiz(h); });
 pintar('mapa',           function (h) { vistaMapa(h); });
+pintar('galeria',        function (h) { vistaGaleria(h); });
 pintar('temas',          function (h) { vistaTemas(h); });
 pintar('ajustes',        function (h) { vistaAjustes(h); });
 
@@ -423,6 +425,7 @@ def main():
         'js/views/ruleta.js': ['vistaRuleta'],
         'js/views/bombo.js': ['vistaBombo'],
         'js/views/map.js': ['vistaMapa'],
+        'js/views/viz.js': ['vistaGaleria'],
         'js/views/temas.js': ['vistaTemas'],
         'js/views/trucos.js': ['vistaTrucos'],
         'js/views/quiz.js': ['vistaQuiz'],

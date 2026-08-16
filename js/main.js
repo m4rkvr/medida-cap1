@@ -13,6 +13,7 @@ import { TOTAL_TRUCOS } from '../content/trucos.js';
 import { BARAJA, TOTALES, filtrar, decodificar } from './bombo.js';
 import { examenVigente } from '../content/examen.js';
 import { aplicarTema } from './temas.js';
+import { VIZ } from './viz/index.js';
 
 import { vistaPortada } from './views/portada.js';
 import { vistaSeccion } from './views/page.js';
@@ -20,6 +21,7 @@ import { vistaEjercicios, vistaEjercicio } from './views/exercises.js';
 import { vistaRuleta } from './views/ruleta.js';
 import { vistaBombo } from './views/bombo.js';
 import { vistaMapa } from './views/map.js';
+import { vistaGaleria } from './views/viz.js';
 import { vistaTemas } from './views/temas.js';
 import { vistaTrucos } from './views/trucos.js';
 import { vistaQuiz } from './views/quiz.js';
@@ -114,6 +116,10 @@ function pintarSidebar() {
       <a class="side-link" href="#/mapa" data-ruta="#/mapa">
         <span class="side-ico">🗺️</span><span class="side-txt">Mapa del capítulo</span>
       </a>
+      <a class="side-link" href="#/viz" data-ruta="#/viz">
+        <span class="side-ico">📐</span><span class="side-txt">Galería visual</span>
+        <span class="side-badge soft">${VIZ.length}</span>
+      </a>
     </div>
 
     <div class="side-group">
@@ -195,6 +201,7 @@ router.ruta('/prueba/:id',   montar((v, a) => vistaPrueba(v, a.id)));
 router.ruta('/ej/:n',        montar((v, a) => vistaEjercicio(v, a.n, false)));
 router.ruta('/pr/:n',        montar((v, a) => vistaEjercicio(v, a.n, true)));
 router.ruta('/mapa',         montar(vistaMapa));
+router.ruta('/viz',          montar(vistaGaleria));
 router.ruta('/temas',        montar(vistaTemas));
 router.ruta('/ajustes',      montar(vistaAjustes));
 

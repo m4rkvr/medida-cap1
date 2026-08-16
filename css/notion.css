@@ -11,6 +11,9 @@
 }
 .pagina.estrecha { max-width: 680px; }
 .pagina.center { text-align: center; }
+/* La galería es solo dibujos, sin columna de texto que mantener legible: se le
+   da más ancho para que las escenas no salgan apretadas. */
+.pagina.galeria { max-width: 1000px; }
 
 /* ---------------------------------------------------------- cabecera */
 
@@ -389,6 +392,52 @@
 @media (max-width: 560px) {
   .viz-nav { flex-wrap: wrap; }
   .viz-play { order: 3; width: 100%; text-align: center; }
+}
+
+/* ---------- la galería (#/viz) ---------- */
+
+.gal-indice {
+  display: flex; flex-wrap: wrap; gap: 8px;
+  margin: 4px 0 34px;
+}
+.gal-chip {
+  display: inline-flex; align-items: center; gap: 7px;
+  padding: 7px 13px; border-radius: 99px;
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--c, var(--mint));
+  font-size: 12.5px; color: var(--text-2);
+  transition: background .13s, transform .1s;
+}
+.gal-chip:hover { background: var(--surface-3); transform: translateY(-1px); }
+.gal-chip b {
+  color: var(--c, var(--mint));
+  font-variant-numeric: tabular-nums;
+  font-size: 12px;
+}
+
+.gal-sec { margin-bottom: 46px; scroll-margin-top: 76px; }
+.gal-sec-tit {
+  display: flex; align-items: center; gap: 10px;
+  margin: 0 0 18px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--line);
+  font-size: 17px; font-weight: 700;
+  color: var(--c, var(--text));
+}
+.gal-sec-ico { font-size: 20px; }
+
+.gal-item { margin-bottom: 30px; }
+.gal-cab {
+  display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+  margin-bottom: 6px;
+}
+.gal-tit { margin: 0; font-size: 15.5px; font-weight: 650; flex: 1; }
+.gal-que { margin: 0 0 12px; font-size: 13.5px; color: var(--text-3); line-height: 1.5; }
+.gal-viz { margin: 0; }
+
+@media (max-width: 620px) {
+  .gal-cab .btn { display: none; }
 }
 
 .cubos rect { animation: aparecerCubo .4s var(--ease) backwards; }
