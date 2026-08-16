@@ -97,8 +97,6 @@ export const VIZ = [
 
 const POR_ID = new Map(VIZ.map(v => [v.id, v]));
 
-export function viz(id) { return POR_ID.get(id) || null; }
-
 export function montarViz(nombre, host) {
   const v = POR_ID.get(nombre);
   if (!v || !host) return;

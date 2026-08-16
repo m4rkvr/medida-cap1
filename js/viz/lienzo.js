@@ -169,32 +169,6 @@ export function ctrl(host, { min, max, valor, etiqueta, alCambiar, sufijo = '' }
   return { set, get: () => v, el: barra };
 }
 
-/**
- * Fila de pestañas. Devuelve un objeto con `elegir(i)` para forzarlas desde
- * fuera. `alElegir` recibe el índice.
- */
-export function pestanas(host, etiquetas, alElegir) {
-  const fila = document.createElement('div');
-  fila.className = 'viz-tabs';
-  fila.innerHTML = etiquetas
-    .map((e, i) => `<button class="viz-tab${i === 0 ? ' activa' : ''}" data-i="${i}">${e}</button>`)
-    .join('');
-  host.appendChild(fila);
-
-  const botones = fila.querySelectorAll('.viz-tab');
-
-  function elegir(i, avisar = true) {
-    botones.forEach(b => b.classList.toggle('activa', Number(b.dataset.i) === i));
-    if (avisar) alElegir(i);
-  }
-  botones.forEach(b => b.addEventListener('click', () => {
-    audio.click();
-    elegir(Number(b.dataset.i));
-  }));
-
-  return { elegir, el: fila };
-}
-
 /* ============================================================
    escena — el motor
    ============================================================ */
