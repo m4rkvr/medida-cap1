@@ -14,6 +14,9 @@
 
 import { cubos } from './cubos.js';
 import { cantor } from './cantor.js';
+import { cubrir } from './cubrir.js';
+import { epsilon } from './epsilon.js';
+import { distancia } from './distancia.js';
 import { vitali } from './vitali.js';
 import { egorov } from './egorov.js';
 import { simples } from './simples.js';
@@ -26,6 +29,18 @@ export const VIZ = [
   { id: 'cantor', fn: cantor, sec: 's1', ref: null,
     titulo: 'El conjunto de Cantor',
     que: 'La longitud se va a cero y los puntos se quedan. Y los Cantor gordos, que miden más que cero.' },
+
+  { id: 'cubrir', fn: cubrir, sec: 's2', ref: 'def-medida-exterior',
+    titulo: 'Tapar y pagar',
+    que: 'La factura ∑|Qⱼ| bajando hacia el área sin llegar nunca: por eso es ínfimo y no mínimo.' },
+
+  { id: 'epsilon', fn: epsilon, sec: 's2', ref: 'obs-2',
+    titulo: 'El truco del ε2⁻ʲ',
+    que: 'Repartir un presupuesto ε entre infinitas cosas. Y de paso, por qué ℚ∩[0,1] mide cero.' },
+
+  { id: 'distancia', fn: distancia, sec: 's2', ref: 'obs-4',
+    titulo: 'Distancia positiva, no solo disjuntos',
+    que: 'Cuando los cubos caben en la franja, el recubrimiento se parte solo. Con d = 0 ya no.' },
 
   { id: 'vitali', fn: vitali, sec: 's3', ref: 'thm-3.6',
     titulo: 'Los trasladados de Vitali',

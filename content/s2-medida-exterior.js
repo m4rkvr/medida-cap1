@@ -20,6 +20,9 @@ export default {
       intuicion:
       r`"El precio más barato de envolver $E$ con cajas cúbicas, permitiendo infinitas cajas". Está definida para todo $E$, con valores en $[0,+\infty]$. El ínfimo siempre existe porque el conjunto de sumas no es vacío ($\mathbb{R}^d$ se recubre con cubos).` },
 
+    { t: 'viz', name: 'cubrir', titulo: 'La subasta de los recubrimientos',
+      pie: 'Cada recubrimiento es una propuesta y su precio es $\\sum_j |Q_j|$. Al afinar la malla la factura baja hacia el área de $E$ y no la alcanza nunca: eso es un ínfimo y no un mínimo. Y la rejilla es solo una familia de recubrimientos entre todas las que valen.' },
+
     { t: 'callout', tono: 'ojo', titulo: 'Tres detalles de la definición que sí importan', md:
       r`- **Numerable, no finito.** Con recubrimientos finitos se obtiene el *contenido de Jordan* $J_*$, que es otra cosa: $J_*(\mathbb{Q}\cap[0,1]) = 1$ mientras que $m_*(\mathbb{Q}\cap[0,1]) = 0$ (Ejercicio 14).
       - **Cubos, no rectángulos.** Da igual: usar rectángulos produce exactamente la misma medida (Ejercicio 15), vía el [[lema-1.1|Lema 1.1]].
@@ -68,6 +71,9 @@ export default {
       trampa:
         r`Es **desigualdad**, y en general estricta: existen $E_1, E_2$ disjuntos con $m_*(E_1 \cup E_2) < m_*(E_1) + m_*(E_2)$ (Ejercicio 33, con $E_1 = \mathcal{N}$ el conjunto de Vitali). Esa es exactamente la razón de existir de §3.` },
 
+    { t: 'viz', name: 'epsilon', titulo: 'El truco del $\\varepsilon 2^{-j}$',
+      pie: 'El mismo movimiento reaparece en la Observación 3, en la Propiedad 3, en el Teorema 3.2, en Egorov y en Lusin: aprenderlo una vez es aprenderse media docena de demostraciones. Aquí se ve además por qué $m_*(\\mathbb{Q}\\cap[0,1]) = 0$ — denso y de medida nula a la vez.' },
+
     { t: 'thm', id: 'obs-3', kind: 'observacion', num: '3', nombre: 'Regularidad exterior',
       enunciado:
         r`Para todo $E \subset \mathbb{R}^d$ y todo $\varepsilon > 0$ existe un **abierto** $\mathcal{O} \supset E$ con
@@ -98,6 +104,9 @@ export default {
       usa: ['obs-2', 'lema-1.1'],
       trampa:
         r`**"Disjuntos" no basta, hace falta distancia positiva.** Dos conjuntos disjuntos pueden estar infinitamente pegados (los racionales y los irracionales de $[0,1]$) y ahí la aditividad falla.` },
+
+    { t: 'viz', name: 'distancia', titulo: 'Por qué «disjuntos» no basta',
+      pie: 'Los cubos rojos, los que tocan a los dos conjuntos a la vez, son los que impiden repartir la factura. Con $d > 0$ desaparecen en cuanto $\\operatorname{diam}(Q) < d$. Con $d = 0$ vuelven y ya no se van — y hay conjuntos disjuntos, como los racionales y los irracionales de $[0,1]$, donde además la aditividad es genuinamente falsa.' },
 
     { t: 'thm', id: 'obs-5', kind: 'observacion', num: '5', nombre: 'Aditividad numerable para cubos casi disjuntos',
       enunciado:
