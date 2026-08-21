@@ -12,7 +12,6 @@ import { EJERCICIOS, PROBLEMAS } from '../../content/ejercicios.js';
 import { MATERIALES, TOTALES, BARAJA } from '../bombo.js';
 import { PRUEBAS } from '../../content/pruebas.js';
 import { examenVigente, faltaPara } from '../../content/examen.js';
-import { codificar } from '../bombo.js';
 import { RUTA, VF } from '../../content/i1.js';
 
 /* ------------------------------------------------------------ cuenta atrás */

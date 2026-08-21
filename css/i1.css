@@ -769,3 +769,24 @@
   .lt-caja { flex: 1 1 auto; min-width: 0; }
   .lt-grados-botones .grado { flex: 1 1 calc(50% - 4px); }
 }
+
+/* ------------------------------------------------------------ marca en la lista general
+
+   La lista de #/ejercicios enseña los 52 seguidos; este chip es lo que dice
+   de un vistazo cuáles caen en la I1 y con qué número del temario. */
+
+.chip-i1 {
+  display: inline-block;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: .04em;
+  padding: 2px 8px;
+  border-radius: 999px;
+  color: var(--gold);
+  background: rgba(242, 193, 78, .1);
+  border: 1px solid var(--gold-deep);
+  margin-right: 4px;
+  white-space: nowrap;
+}
+
+.ej-extra-nota { margin: -6px 0 12px; font-size: 13px; line-height: 1.55; }

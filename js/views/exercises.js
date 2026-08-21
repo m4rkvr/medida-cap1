@@ -12,6 +12,7 @@
 
 import { md, mdInline, tipografiar, esc } from '../math.js';
 import { EJERCICIOS, PROBLEMAS, DIFICULTAD, ejercicio, problema } from '../../content/ejercicios.js';
+import { RUTA } from '../../content/i1.js';
 import { minisDe } from '../../content/miniejercicios.js';
 import { REFS, etiquetaCorta, etiquetaRef, SECCIONES } from '../../content/index.js';
 import { etiquetaTema, codificar } from '../bombo.js';
@@ -24,6 +25,17 @@ function chipTema(t) {
 }
 
 const ES_SECCION = /^s[1-5]$/;
+
+/* La lista se parte en tres. Los 39 de Stein-Shakarchi no llevan `fuente`; los
+   del temario de la I1 (40-45) vienen de Tao y del profesor y sí la llevan, así
+   que meterlos bajo "§6 · Ejercicios" sería etiquetarlos mal. */
+const DE_STEIN = EJERCICIOS.filter(e => !e.fuente);
+const DE_TEMARIO = EJERCICIOS.filter(e => !!e.fuente);
+
+/** El número que ese ejercicio tiene en el temario de la I1, si tiene alguno. */
+function enElTemario(n) {
+  return RUTA.find(x => x.ejs.includes(n)) || null;
+}
 
 /** Enlace a la ruleta con el bombo ya puesto en un ejercicio concreto. */
 function rutaRuleta(clave) {
@@ -40,12 +52,16 @@ export function vistaEjercicios(host) {
     const clave = esProblema ? 'p' + e.n : String(e.n);
     const minis = minisDe(clave);
     const secs = (e.temas || []).filter(t => ES_SECCION.test(t)).join(' ');
+    const enI1 = esProblema ? null : enElTemario(e.n);
     return `<a class="ej-fila" href="#/${esProblema ? 'pr' : 'ej'}/${e.n}"
        data-dif="${e.dif}" data-sec="${secs}">
       <span class="ej-n">${e.n}</span>
       <span class="ej-cuerpo">
         <span class="ej-titulo">${mdInline(e.titulo)}</span>
-        <span class="ej-temas">${(e.temas || []).filter(t => !ES_SECCION.test(t)).slice(0, 3).map(chipTema).join('')}</span>
+        <span class="ej-temas">
+          ${enI1 ? `<span class="chip-i1" title="Ejercicio ${enI1.i} del temario de la Interrogación 1">🎯 I1 · ${enI1.i}</span>` : ''}
+          ${(e.temas || []).filter(t => !ES_SECCION.test(t)).slice(0, 3).map(chipTema).join('')}
+        </span>
       </span>
       ${minis.length ? `<span class="ej-minis" title="${minis.length} mini-ejercicios en la escalera">🪜 ${minis.length}</span>` : ''}
       <span class="ej-dif" style="color:${d.color}" title="${d.txt}">${d.estrellas}</span>
@@ -59,7 +75,7 @@ export function vistaEjercicios(host) {
       <div>
         <div class="pg-kicker">Capítulo 1 · Secciones 6 y 7</div>
         <h1 class="pg-titulo">Ejercicios y problemas</h1>
-        <p class="pg-resumen">Los ${EJERCICIOS.length} ejercicios y los ${PROBLEMAS.length} problemas del capítulo. Cada uno trae una escalera de mini-ejercicios, la pista del libro y una solución detallada paso a paso.</p>
+        <p class="pg-resumen">Los ${DE_STEIN.length} ejercicios de §6 y los ${PROBLEMAS.length} problemas de §7 del capítulo, más los ${DE_TEMARIO.length} que añade el temario de la I1. Cada uno trae una escalera de mini-ejercicios, la pista del libro y una solución detallada paso a paso.</p>
       </div>
     </header>
 
@@ -85,12 +101,21 @@ export function vistaEjercicios(host) {
 
     <h2 class="pg-h2">§6 · Ejercicios</h2>
     <div class="ej-lista-grande">
-      ${EJERCICIOS.map(e => fila(e, false)).join('')}
+      ${DE_STEIN.map(e => fila(e, false)).join('')}
     </div>
 
     <h2 class="pg-h2">§7 · Problemas</h2>
     <div class="ej-lista-grande">
       ${PROBLEMAS.map(e => fila(e, true)).join('')}
+    </div>
+
+    <h2 class="pg-h2">🎯 Temario de la I1 · fuera de Stein–Shakarchi</h2>
+    <p class="muted ej-extra-nota">Estos ${DE_TEMARIO.length} no están en el libro: los pide el
+      temario de la Interrogación 1 y vienen de Tao y del propio profesor. Se numeran a
+      continuación de los del capítulo para que todo lo demás —la ruleta, los enlaces, los
+      escalones— siga funcionando igual. <a href="#/i1">Ver el temario completo →</a></p>
+    <div class="ej-lista-grande">
+      ${DE_TEMARIO.map(e => fila(e, false)).join('')}
     </div>
 
     <p class="muted ej-vacio" data-vacio hidden>Ningún ejercicio cumple los dos filtros a la vez.</p>
