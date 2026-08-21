@@ -1,5 +1,5 @@
 #!/bin/bash
-# Lanza las seis suites de prueba. Doble clic, o ./pruebas/probar.command
+# Lanza las siete suites de prueba. Doble clic, o ./pruebas/probar.command
 cd "$(dirname "$0")" || exit 1
 
 fallo=0
@@ -16,6 +16,9 @@ python3 probar_bombo.py || fallo=1
 echo ""
 echo "  ▸ Vistas (se pintan TODAS de verdad, sin navegador)"
 python3 probar_vistas.py || fallo=1
+echo ""
+echo "  ▸ Repaso por cajas (que la sesion TERMINE)"
+python3 probar_leitner.py || fallo=1
 echo ""
 echo "  ▸ Motor de escenas (la animacion, fotograma a fotograma)"
 python3 probar_escenas.py || fallo=1

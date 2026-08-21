@@ -12,11 +12,20 @@ tenga exactamente la misma experiencia que el que lleva un mes usándola.
 
 Lo que hay dentro:
 
+- **🎯 El temario de la Interrogación 1** (`#/i1`) — la sección de estudio para la
+  prueba: los tres bloques del temario oficial, los **14 ejercicios de práctica**
+  del PDF del profesor con lo que no está en el libro (por qué entra, cómo se te
+  ocurre, qué mira el corrector, qué errores restan y qué variantes podrían
+  preguntar), **62 fichas de Cierto o Falso** con el formato exacto de la primera
+  pregunta de la prueba, una **chuleta** de lo que hay que saber de memoria, los
+  **18 errores** que cuestan puntos y un **repaso por cajas** que, a diferencia de
+  la ruleta, termina.
 - **Lectura tipo Notion** (§1–§5, más el **mapa del capítulo**) — la teoría
   organizada en tarjetas de teorema con enunciado, idea en una frase,
   demostración por pasos plegable, la trampa típica y enlaces cruzados a lo que
   usa cada resultado.
-- **Ejercicios y problemas** — los 39 ejercicios de §6 y los 7 problemas de §7,
+- **Ejercicios y problemas** — los 39 ejercicios de §6, los 7 problemas de §7 y los
+  6 del temario de la I1 (de Tao y del profesor),
   cada uno con una **escalera de mini-ejercicios** (trozos pequeños del enunciado
   grande, con su respuesta), luego la pista del libro y luego la solución
   detallada paso a paso.
@@ -38,20 +47,21 @@ es la de la sesión que estás jugando, y se pierde al recargar.
 
 ## 🎲 El bombo: tú eliges qué te pregunta la ruleta
 
-Es la pieza central. Todo el material del capítulo —**424 cartas**— se normaliza
+Es la pieza central. Todo el material del capítulo —**529 cartas**— se normaliza
 a una misma forma, y tú decides qué parte entra en el sorteo:
 
 | Material | Cuántas | Qué te pregunta |
 |---|---|---|
-| 🪜 Escalones | 193 | Un trozo pequeño de un ejercicio grande |
+| 🪜 Escalones | 230 | Un trozo pequeño de un ejercicio grande |
 | 🃏 Tarjetas | 124 | Definiciones, enunciados e ideas de demostración |
+| ⚖️ Cierto o falso | 62 | Una afirmación del temario de la I1: decides el veredicto |
 | 🧰 Trucos | 48 | El disparador delante, el procedimiento detrás |
-| ✍️ Enunciados | 46 | El ejercicio entero, con pista y solución |
+| ✍️ Enunciados | 52 | El ejercicio entero, con pista y solución |
 | 📝 Pruebas pasadas | 13 | Un apartado de una interrogación real |
 
 En **`#/bombo`** se filtra por **material**, **sección** (§1–§5), **dificultad**
 (★ a ★★★★★), **tema** (Cantor, no medibles, Borel–Cantelli…) y **ejercicio
-concreto**, con una rejilla de los 46 para marcarlos uno a uno. El contador de
+concreto**, con una rejilla de los 52 para marcarlos uno a uno. El contador de
 abajo se actualiza a cada clic.
 
 Los filtros de sección, dificultad, tema y ejercicio **solo afectan al material
@@ -276,7 +286,7 @@ Dentro de la ruleta, estas mandan sobre las globales:
 | **§3 Conjuntos medibles** | Propiedades 1–5, Lema 3.1, Teorema 3.2, Corolario 3.3, Teorema 3.4, Corolario 3.5, Teorema 3.6 (Vitali) |
 | **§4 Funciones medibles** | Teoremas 4.1–4.3, principios de Littlewood, Egorov (4.4), Lusin (4.5) |
 | **§5 Brunn–Minkowski** | Teorema 5.1 y la isoperimétrica |
-| **§6–§7** | Los 39 ejercicios y los 7 problemas, con la pista original del libro y un esqueleto de solución |
+| **§6–§7** | Los 39 ejercicios y los 7 problemas, con la pista original del libro y un esqueleto de solución. Más los 6 del temario de la I1 (Tao 1.2.2 y 1.2.9, y cuatro del profesor), numerados 40–45 y marcados con `fuente` |
 
 Además hay **16 visualizaciones**, un **mapa de dependencias** clicable entre los
 33 resultados del capítulo, y una **galería** (`#/viz`) donde se ven todas
@@ -350,8 +360,9 @@ casino-medida/
 ├── content/            TODO el material del capítulo, como datos
 │   ├── index.js        árbol del capítulo, índice de refs, grafo de `usa:`
 │   ├── s1…s5.js        la teoría, en bloques
-│   ├── ejercicios.js   39 ejercicios + 7 problemas, pista y esqueleto
-│   ├── miniejercicios.js  las 46 escaleras (193 escalones)
+│   ├── ejercicios.js   45 ejercicios + 7 problemas, pista y esqueleto
+│   ├── i1.js          el temario de la I1: 14 items, 62 cierto/falso, chuleta, errores
+│   ├── miniejercicios.js  las 52 escaleras (230 escalones)
 │   ├── trucos.js       las 48 fichas del recetario
 │   ├── pruebas.js      las interrogaciones con la solución del profesor
 │   └── cards.js        las tarjetas de repaso
@@ -392,7 +403,7 @@ Son seis suites que se ejecutan de verdad, sin navegador, usando JavaScriptCore
   estén cuadradas, que los ejercicios vayan del 1 al 39 con pista y esqueleto,
   que ninguna tarjeta esté rota o duplicada, y que el mini-markdown **no rompa
   ninguna fórmula LaTeX**.
-- `probar_bombo.py` — **el motor de la ruleta**: que los cinco materiales se
+- `probar_bombo.py` — **el motor de la ruleta**: que los seis materiales se
   normalicen a cartas con pregunta y respuesta no vacías e id único, que los
   filtros crucen bien (incluida la regla de que un truco no se cae por filtrar
   dificultad), que el **código de la URL vaya y vuelva sin perder nada** —rangos
@@ -403,7 +414,7 @@ Son seis suites que se ejecutan de verdad, sin navegador, usando JavaScriptCore
   miniatura: envuelve cada módulo en su propio ámbito, resuelve los `import`
   contra el módulo que toca (con enlaces vivos, que es lo único que deja pasar
   el ciclo que había entre `viz/index.js` y las visualizaciones) y ejecuta
-  **91 pantallas** contra un DOM de mentira: las 5 secciones, los 46 ejercicios
+  **117 pantallas** contra un DOM de mentira: las 5 secciones, los 52 ejercicios
   y problemas, cada prueba pasada, la ruleta con cada material, la galería y
   **cada una de las 16 visualizaciones**. Falla si alguna revienta, si apenas
   pinta nada, o si escribe **`undefined`**, `NaN` o `[object Object]` en el HTML

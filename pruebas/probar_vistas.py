@@ -131,8 +131,9 @@ ORDEN = [
     'content/s5-brunn-minkowski.js', 'content/index.js',
     'content/ejercicios.js', 'content/cards.js', 'content/miniejercicios.js',
     'content/trucos.js', 'content/pruebas.js', 'content/examen.js',
+    'content/i1.js',
     'js/estado.js', 'js/math.js', 'js/audio.js', 'js/fx.js', 'js/router.js',
-    'js/temas.js', 'js/bombo.js',
+    'js/temas.js', 'js/bombo.js', 'js/leitner.js',
     'js/viz/lienzo.js',
     'js/viz/cantor.js', 'js/viz/continuidad.js', 'js/viz/cubos.js',
     'js/viz/cubrir.js', 'js/viz/distancia.js', 'js/viz/egorov.js',
@@ -145,6 +146,7 @@ ORDEN = [
     'js/views/viz.js',
     'js/views/temas.js', 'js/views/trucos.js', 'js/views/quiz.js',
     'js/views/pruebas.js', 'js/views/settings.js',
+    'js/views/i1.js', 'js/views/i1-repaso.js',
 ]
 
 # `export default` se usa solo en las secciones de contenido.
@@ -305,6 +307,20 @@ pintar('galeria',        function (h) { vistaGaleria(h); });
 pintar('temas',          function (h) { vistaTemas(h); });
 pintar('ajustes',        function (h) { vistaAjustes(h); });
 
+/* La seccion de la I1 */
+pintar('i1',             function (h) { vistaI1(h); });
+pintar('i1 cierto/falso',function (h) { vistaI1VF(h); });
+pintar('i1 chuleta',     function (h) { vistaI1Chuleta(h); });
+pintar('i1 repaso',      function (h) { vistaI1Leitner(h); });
+
+/* Los 14 ejercicios del temario, uno a uno: aqui es donde mas contenido
+   escrito a mano hay, y un campo que no exista deja "undefined" en la pagina. */
+for (var ti = 0; ti < RUTA.length; ti++) {
+  (function (x) {
+    pintar('temario I1 ' + x.i, function (h) { vistaI1Item(h, x.i); });
+  })(RUTA[ti]);
+}
+
 /* Las cinco secciones de teoria, una por una */
 for (var si = 0; si < SECCIONES.length; si++) {
   (function (s) {
@@ -396,6 +412,7 @@ function pintarNoEncontrado(nombre, fn) {
 pintarNoEncontrado('ejercicio inexistente', function (h) { vistaEjercicio(h, 999, false); });
 pintarNoEncontrado('seccion inexistente',   function (h) { vistaSeccion(h, 'no-existe', null); });
 pintarNoEncontrado('prueba inexistente',    function (h) { vistaPrueba(h, 'no-existe'); });
+pintarNoEncontrado('item I1 inexistente',  function (h) { vistaI1Item(h, 99); });
 
 return JSON.stringify({ FALLOS: fallos, vistas: Object.keys(pintadas).length });
 """
@@ -431,6 +448,9 @@ def main():
         'js/views/quiz.js': ['vistaQuiz'],
         'js/views/pruebas.js': ['vistaPruebas', 'vistaPrueba'],
         'js/views/settings.js': ['vistaAjustes'],
+        'content/i1.js': ['RUTA'],
+        'js/views/i1.js': ['vistaI1', 'vistaI1Item', 'vistaI1Chuleta'],
+        'js/views/i1-repaso.js': ['vistaI1VF', 'vistaI1Leitner'],
     }
     for ruta, nombres in GLOBALES.items():
         for n in nombres:

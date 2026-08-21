@@ -45,6 +45,7 @@ MODULOS = [
     ('content/index.js', None), ('content/ejercicios.js', None),
     ('content/cards.js', None), ('content/miniejercicios.js', None),
     ('content/trucos.js', None), ('content/pruebas.js', None),
+    ('content/i1.js', None),
     ('js/bombo.js', None),
 ]
 

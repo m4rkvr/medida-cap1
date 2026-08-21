@@ -6,12 +6,13 @@
    saber si lo que ha sacado es un escalón, una tarjeta o un problema
    de una prueba pasada: pregunta, se revela, se califica.
 
-   Cinco materiales:
+   Seis materiales:
      esc  escalones de los ejercicios      (content/miniejercicios.js)
      tar  tarjetas del capítulo            (content/cards.js)
      tru  trucos del recetario             (content/trucos.js)
      enu  enunciados completos             (content/ejercicios.js)
      pru  problemas de pruebas pasadas     (content/pruebas.js)
+     cf   cierto o falso del temario I1    (content/i1.js)
 
    Qué entra en el bombo lo elige el usuario, y su elección viaja en
    la URL — que es la única cosa de esta app que sobrevive a una
@@ -23,6 +24,7 @@ import { TODAS, MAZOS } from '../content/cards.js';
 import { TRUCOS, FAMILIAS } from '../content/trucos.js';
 import { EJERCICIOS, PROBLEMAS, DIFICULTAD, ejercicio, problema } from '../content/ejercicios.js';
 import { PROBLEMAS_PRUEBA, unidadesDe } from '../content/pruebas.js';
+import { VF } from '../content/i1.js';
 import { REFS } from '../content/index.js';
 
 /* ------------------------------------------------------------ catálogos */
@@ -31,8 +33,9 @@ export const MATERIALES = {
   esc: { ico: '🪜', nombre: 'Escalones',      ayuda: 'Trozos pequeños de un ejercicio grande. Se responden en dos o tres líneas.' },
   tar: { ico: '🃏', nombre: 'Tarjetas',       ayuda: 'Definiciones, enunciados de teoremas e ideas de demostración. Hay verdadero/falso y opción múltiple.' },
   tru: { ico: '🧰', nombre: 'Trucos',         ayuda: 'Los movimientos que se repiten en los ejercicios: delante el disparador, detrás el procedimiento.' },
-  enu: { ico: '✍️', nombre: 'Enunciados',     ayuda: 'Los 46 ejercicios y problemas enteros, con su pista y su solución detallada.' },
-  pru: { ico: '📝', nombre: 'Pruebas pasadas', ayuda: 'Problemas de interrogaciones anteriores, con la solución del profesor.' }
+  enu: { ico: '✍️', nombre: 'Enunciados',     ayuda: 'Los 52 ejercicios y problemas enteros, con su pista y su solución detallada.' },
+  pru: { ico: '📝', nombre: 'Pruebas pasadas', ayuda: 'Problemas de interrogaciones anteriores, con la solución del profesor.' },
+  cf:  { ico: '⚖️', nombre: 'Cierto o falso',  ayuda: 'El formato de la primera pregunta de la I1: decides el veredicto y detrás está la demostración o el contraejemplo.' }
 };
 
 export const CLAVES_MATERIAL = Object.keys(MATERIALES);
@@ -236,6 +239,40 @@ function cartaDePrueba(u, padre) {
   };
 }
 
+/* Los bloques del temario de la I1 caen sobre las secciones de la app, y hay
+   que traducirlo para que el filtro por sección siga funcionando con las
+   fichas de cierto o falso. */
+const SECCIONES_DE_BLOQUE = { I: ['s1', 's2'], II: ['s3'], III: ['s4'] };
+
+function cartaDeVF(v) {
+  const resp = [{
+    // El enunciado del profesor pide una cosa u otra según el veredicto, así
+    // que la etiqueta lo dice en vez de un genérico "Solución".
+    etq: v.veredicto === 'Cierto' ? 'Demostración' : 'Contraejemplo',
+    pasos: v.razon || []
+  }];
+  if (v.hipotesisQueFalta) {
+    resp.push({ etq: 'La hipótesis que falta', pasos: [v.hipotesisQueFalta] });
+  }
+  return {
+    id: 'cf:' + v.id,
+    material: 'cf',
+    ejKey: null,
+    etiqueta: `⚖️ Cierto o falso · bloque ${v.bloque}`,
+    sub: 'Si es cierto, demuéstralo; si es falso, da un contraejemplo',
+    ruta: '#/i1/vf',
+    secciones: SECCIONES_DE_BLOQUE[v.bloque] || [],
+    dif: v.dif || null,
+    temas: temasLimpios(v.temas),
+    tipo: 'vf',
+    correcta: v.veredicto === 'Cierto',
+    montaje: '',
+    pregunta: v.afirmacion,
+    respuesta: resp,
+    color: 'var(--gold)'
+  };
+}
+
 /** Todo el material del capítulo, ya normalizado. Se construye una vez. */
 export const BARAJA = (() => {
   const out = [];
@@ -251,6 +288,7 @@ export const BARAJA = (() => {
   for (const p of PROBLEMAS_PRUEBA) {
     for (const u of unidadesDe(p)) out.push(cartaDePrueba(u, p));
   }
+  for (const v of VF) out.push(cartaDeVF(v));
 
   return out;
 })();
@@ -336,7 +374,10 @@ export const PRESETS = [
   { id: 'tarjetas',  txt: 'Solo tarjetas',    sel: () => ({ ...selTodo(), m: ['tar'] }) },
   { id: 'trucos',    txt: 'Solo trucos',      sel: () => ({ ...selTodo(), m: ['tru'] }) },
   { id: 'pruebas',   txt: 'Solo pruebas pasadas', sel: () => ({ ...selTodo(), m: ['pru'] }) },
-  { id: 'dificil',   txt: 'Lo difícil (★★★★+)', sel: () => ({ ...selTodo(), m: ['esc', 'enu'], d: [4, 5] }) }
+  { id: 'ciertofalso', txt: 'Solo cierto o falso', sel: () => ({ ...selTodo(), m: ['cf'] }) },
+  { id: 'dificil',   txt: 'Lo difícil (★★★★+)', sel: () => ({ ...selTodo(), m: ['esc', 'enu'], d: [4, 5] }) },
+  // El bombo de la I1: el temario llega hasta §1.4, así que §5 se queda fuera.
+  { id: 'i1', txt: 'Temario de la I1', sel: () => ({ ...selTodo(), s: ['s1', 's2', 's3', 's4'] }) }
 ];
 
 /* ============================================================

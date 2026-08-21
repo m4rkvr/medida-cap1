@@ -959,6 +959,330 @@ que es (10) para $d-1$. Si $A=0$, todos los $y_i$ son nulos y (10) es trivial. $
 
 La versión **ponderada**, $\lambda u+(1-\lambda)v\ge u^{\lambda}v^{1-\lambda}$, se obtiene más rápido por concavidad del logaritmo y es la que hace falta en el Problema 7.`
   ]
+},
+{
+  n: 40, dif: 3, fuente: 'tao', temas: ['borel', 'gdelta', 'medida-cero', 's3'],
+  titulo: 'Un medible es un boreliano más basura de medida nula',
+  enunciado: r`*(Tao, pp. 34, ej. 1.2.9 — Ejercicio 4 del temario de la I1.)*
+
+Sea $E\subset\mathbb{R}^d$. Prueba que las tres afirmaciones son **equivalentes**:
+  **(a)** $E$ es medible Lebesgue.
+  **(b)** $E = B\cup Z$ con $B$ boreliano —de hecho $F_\sigma$— y $Z$ nulo.
+  **(c)** $E = B'\smallsetminus Z'$ con $B'$ boreliano —de hecho $G_\delta$— y $Z'$ nulo.
+Deduce que todo medible difiere de un boreliano en un conjunto nulo, es decir, que existe $B$ boreliano con $m(E\,\triangle\,B)=0$.`,
+  pista: r`La dirección difícil ya está hecha: es el [[cor-3.5|Corolario 3.5]]. Lo único que hay que añadir es despejar $E$ de cada una de sus dos afirmaciones. La dirección fácil solo usa que la σ-álgebra de Lebesgue contiene a los borelianos y a los nulos.`,
+  esqueleto: [
+    r`**Qué hay que probar, y qué ya está probado.** Escribe $\mathcal{B}$ por los borelianos y $\mathcal{L}$ por los medibles Lebesgue. Dos hechos del capítulo que se usan sin más:
+
+- $\mathcal{B}\subset\mathcal{L}$: los abiertos son medibles ([[prop-3-1]]) y $\mathcal{L}$ es una σ-álgebra ([[prop-3-3]], [[prop-3-4]], [[prop-3-5]]), luego contiene a la σ-álgebra **más pequeña** que contiene a los abiertos, que es $\mathcal{B}$.
+- Todo conjunto de medida exterior nula es medible ([[prop-3-2]]): la medida de Lebesgue es **completa**.
+
+El esquema será $(b)\Rightarrow(a)$, $(c)\Rightarrow(a)$ —las dos triviales— y luego $(a)\Rightarrow(b)$, $(a)\Rightarrow(c)$ leyendo el Corolario 3.5.`,
+    r`**$(b)\Rightarrow(a)$.** Si $E=B\cup Z$ con $B\in\mathcal{B}$ y $m_*(Z)=0$, entonces $B\in\mathcal{L}$ por el primer hecho y $Z\in\mathcal{L}$ por el segundo. Una unión de dos medibles es medible ([[prop-3-3]]), luego $E\in\mathcal{L}$.
+
+**$(c)\Rightarrow(a)$.** Igual: $E=B'\smallsetminus Z'=B'\cap(Z')^c$, intersección de dos medibles ([[prop-3-4]], [[prop-3-5]]).
+
+Nótese que en ninguna de las dos se ha usado nada de la estructura de $B$: da igual que sea $F_\sigma$, $G_\delta$ o cualquier otro boreliano.`,
+    r`**$(a)\Rightarrow(b)$: la forma $F_\sigma$.** Sea $E$ medible. El [[cor-3.5|Corolario 3.5(ii)]] da un $F_\sigma$
+$$F=\bigcup_{n\ge1}F_n\subset E,\qquad F_n \text{ cerrado},\qquad m(E\smallsetminus F)=0 .$$
+Pon $B:=F$ y $Z:=E\smallsetminus F$. Como $F\subset E$,
+$$B\cup Z=F\cup(E\smallsetminus F)=E ,$$
+y $Z$ es nulo por construcción. Un $F_\sigma$ es unión numerable de cerrados, luego es boreliano.`,
+    r`**$(a)\Rightarrow(c)$: la forma $G_\delta$.** El [[cor-3.5|Corolario 3.5(i)]] da un $G_\delta$
+$$G=\bigcap_{n\ge1}\mathcal{O}_n\supset E,\qquad \mathcal{O}_n \text{ abierto},\qquad m(G\smallsetminus E)=0 .$$
+Pon $B':=G$ y $Z':=G\smallsetminus E$. Como $E\subset G$,
+$$B'\smallsetminus Z'=G\smallsetminus(G\smallsetminus E)=G\cap E=E ,$$
+y $Z'$ es nulo. Con esto las tres afirmaciones son equivalentes. $\blacksquare$`,
+    r`**La diferencia simétrica.** Con el $F$ de arriba, $F\subset E$, luego $F\smallsetminus E=\emptyset$ y
+$$m(E\,\triangle\,F)=m(E\smallsetminus F)+m(F\smallsetminus E)=0+0=0 .$$
+Con el $G$ sale lo mismo: $E\subset G$ da $E\smallsetminus G=\emptyset$ y $m(G\,\triangle\,E)=m(G\smallsetminus E)=0$.
+
+Así que **todo medible tiene un boreliano a distancia cero**, y se puede elegir por dentro ($F_\sigma$) o por fuera ($G_\delta$), como convenga.`,
+    r`**Lo que esto significa: $\mathcal{L}$ es la compleción de $\mathcal{B}$.** La equivalencia dice exactamente que
+$$\mathcal{L}=\lbrace B\cup Z\ :\ B\in\mathcal{B},\ m_*(Z)=0\rbrace ,$$
+es decir, que la σ-álgebra de Lebesgue se obtiene de la de Borel **añadiéndole todos los subconjuntos de conjuntos nulos** y cerrando por las operaciones. Ese proceso se llama *compleción*, y es la única diferencia entre las dos.
+
+Consecuencia práctica en un examen: si hay que probar algo para todo medible y ya se sabe para los borelianos, basta comprobar que la propiedad no se estropea al añadir o quitar un conjunto nulo.`,
+    r`**El recíproco es falso: hay medibles que no son borelianos.** Y no por poco.
+
+*Argumento de cardinalidad.* Los borelianos se generan a partir de los abiertos en $\aleph_1$ pasos numerables, y sale $\#\mathcal{B}=2^{\aleph_0}$. En cambio el conjunto de Cantor $\mathcal{C}$ es nulo, luego **todos** sus subconjuntos son nulos y por tanto medibles: eso ya da $\#\mathcal{L}\ge 2^{2^{\aleph_0}}>2^{\aleph_0}$. Así que $\mathcal{B}\subsetneq\mathcal{L}$, y de hecho "casi todo" medible no es boreliano.
+
+*Ejemplo explícito.* El Ejercicio 35 construye uno con la función de Cantor–Lebesgue.`,
+    r`*Observación — por qué esto se pregunta.* Es la frase que hay que tener lista cuando aparece la palabra "boreliano" en un enunciado: **medible $=$ boreliano $+$ nulo**. Con ella:
+
+- El Ejercicio 43 (imágenes por aplicaciones Lipschitz) parte un medible en $\sigma$-compacto más nulo, que es esta descomposición afinada.
+- El Ejercicio 45(a) prueba que $f^{-1}(\text{boreliano})$ es boreliano para $f$ continua — y **no** el enunciado análogo con medibles, que es falso justo porque $\mathcal{L}\ne\mathcal{B}$ (Ejercicio 35 otra vez).
+- La composición $f\circ\Phi$ con $f$ medible y $\Phi$ continua puede no ser medible; $\Phi\circ f$ sí lo es siempre. La asimetría vive entera en este ejercicio.`
+  ]
+},
+{
+  n: 41, dif: 4, fuente: 'tao', temas: ['medibilidad', 'gdelta', 'medida-cero', 's3'],
+  titulo: 'Medibilidad de productos',
+  enunciado: r`*(Tao, pp. 34, ej. 1.2.2 — Ejercicio 5 del temario de la I1.)*
+
+Sean $E\subset\mathbb{R}^{d_1}$ y $F\subset\mathbb{R}^{d_2}$ **medibles**.
+  **(a)** Prueba que $E\times F\subset\mathbb{R}^{d_1+d_2}$ es medible.
+  **(b)** Prueba que $m(E\times F)=m(E)\,m(F)$, con el convenio $0\cdot\infty=0$.`,
+  pista: r`Sube por una escalera: rectángulos $\to$ abiertos $\to$ el caso general. La pieza que hay que probar aparte, y donde está toda la dificultad, es esta: si $m_*(Z)=0$ entonces $m_*(Z\times A)=0$ **sea cual sea** $A$. Después, escribe $E$ y $F$ como $G_\delta$ menos un nulo con el [[cor-3.5|Corolario 3.5]].`,
+  esqueleto: [
+    r`**El plan.** Nada de esto se puede atacar de frente, porque la definición de medible pide comparar $E\times F$ con abiertos de $\mathbb{R}^{d_1+d_2}$ y no hay ninguna razón para que un abierto de allí sea un producto. La escalera es:
+
+1. rectángulos: el volumen se multiplica **por definición**;
+2. abiertos: por la descomposición diádica ([[thm-1.4]]);
+3. **conjuntos nulos por cualquier cosa**: el paso caro;
+4. el caso general, escribiendo $E$ y $F$ como $G_\delta$ menos un nulo.
+
+Escribe $d=d_1+d_2$ e identifica $\mathbb{R}^{d}=\mathbb{R}^{d_1}\times\mathbb{R}^{d_2}$.`,
+    r`**Paso 1 · Rectángulos.** Si $R_1=\prod_{i=1}^{d_1}[a_i,b_i]$ y $R_2=\prod_{j=1}^{d_2}[c_j,e_j]$, entonces
+$$R_1\times R_2=\prod_{i=1}^{d_1}[a_i,b_i]\times\prod_{j=1}^{d_2}[c_j,e_j]$$
+es un rectángulo cerrado de $\mathbb{R}^{d}$ y, directamente de [[def-rectangulo]],
+$$|R_1\times R_2|=\prod_i(b_i-a_i)\prod_j(e_j-c_j)=|R_1|\,|R_2| .$$
+No hay nada que probar aquí: es la definición de volumen. Lo mismo vale con rectángulos abiertos.`,
+    r`**Paso 2 · Abiertos.** Sean $\mathcal{O}_1\subset\mathbb{R}^{d_1}$ y $\mathcal{O}_2\subset\mathbb{R}^{d_2}$ abiertos. Entonces $\mathcal{O}_1\times\mathcal{O}_2$ es **abierto** en $\mathbb{R}^{d}$ (producto de entornos), luego medible por [[prop-3-1]]. Para la medida, el [[thm-1.4|Teorema 1.4]] da descomposiciones casi disjuntas en cubos cerrados
+$$\mathcal{O}_1=\bigcup_j Q_j,\qquad \mathcal{O}_2=\bigcup_k P_k ,$$
+y entonces $\mathcal{O}_1\times\mathcal{O}_2=\bigcup_{j,k}Q_j\times P_k$, otra vez unión numerable **casi disjunta** de rectángulos (dos productos distintos tienen interiores disjuntos porque lo son en alguno de los dos factores).`,
+    r`Por [[obs-5]] la medida se suma sobre uniones casi disjuntas numerables, y como todos los términos son $\ge0$ la serie doble se reordena libremente:
+$$m(\mathcal{O}_1\times\mathcal{O}_2)=\sum_{j,k}|Q_j|\,|P_k|=\Big(\sum_j|Q_j|\Big)\Big(\sum_k|P_k|\Big)=m(\mathcal{O}_1)\,m(\mathcal{O}_2).$$
+Este es el único sitio donde se usa el Teorema 1.4, y es lo que hace que "el producto se multiplica" sea cierto para abiertos y no solo para cajas.`,
+    r`**Paso 3 · El lema del nulo (la pieza cara).** *Si $m_*(Z)=0$ con $Z\subset\mathbb{R}^{d_1}$, entonces $m_*(Z\times A)=0$ para **todo** $A\subset\mathbb{R}^{d_2}$.*
+
+*Primero con $A$ acotado*, digamos $A\subset P$ con $P$ un cubo. Dado $\varepsilon>0$, cubre $Z\subset\bigcup_j Q_j$ con cubos de $\sum_j|Q_j|<\varepsilon$. Entonces $Z\times A\subset\bigcup_j (Q_j\times P)$ y por subaditividad ([[obs-2]]) más el Paso 1,
+$$m_*(Z\times A)\le\sum_j|Q_j\times P|=|P|\sum_j|Q_j|<|P|\,\varepsilon .$$
+Como $|P|$ está fijo y $\varepsilon$ es arbitrario, $m_*(Z\times A)=0$.`,
+    r`*Ahora $A$ cualquiera.* Sea $P_k=[-k,k]^{d_2}$. Entonces
+$$Z\times A=\bigcup_{k\ge1}\big(Z\times(A\cap P_k)\big),$$
+unión **numerable** de conjuntos de medida exterior nula por el caso acotado. Otra vez [[obs-2]]:
+$$m_*(Z\times A)\le\sum_k m_*\big(Z\times(A\cap P_k)\big)=0 .$$
+Y por simetría, $m_*(A\times Z)=0$ si $m_*(Z)=0$. Por completitud ([[prop-3-2]]) estos conjuntos son medibles.
+
+**Ojo:** el paso a $A$ no acotado es imprescindible y se olvida. Sin él no se cubren los casos $m(F)=\infty$, que son la mitad del apartado (b).`,
+    r`**Paso 4 · (a) El caso general.** Por [[cor-3.5|Corolario 3.5(i)]] hay $G_\delta$ con
+$$E=G_1\smallsetminus Z_1,\qquad F=G_2\smallsetminus Z_2,\qquad m(Z_1)=m(Z_2)=0 .$$
+Un producto de $G_\delta$ es $G_\delta$: si $G_1=\bigcap_n\mathcal{O}_n$ y $G_2=\bigcap_n\mathcal{U}_n$, entonces $G_1\times G_2=\bigcap_n(\mathcal{O}_n\times\mathcal{U}_n)$, intersección numerable de abiertos. En particular es medible. Y se comprueba mirando coordenadas que
+$$E\times F=(G_1\times G_2)\ \smallsetminus\ \Big[\big(Z_1\times\mathbb{R}^{d_2}\big)\cup\big(\mathbb{R}^{d_1}\times Z_2\big)\Big].$$`,
+    r`En efecto: $(x,y)$ está en el lado derecho si y solo si $x\in G_1$, $y\in G_2$, $x\notin Z_1$ e $y\notin Z_2$, que es exactamente $x\in E$ e $y\in F$.
+
+El corchete es nulo por el Paso 3 (dos conjuntos nulos, unión de dos), luego medible; y $G_1\times G_2$ es medible. Una diferencia de medibles es medible ([[prop-3-4]], [[prop-3-5]]):
+$$\boxed{E\times F \text{ es medible.}}\qquad\blacksquare\ \text{(a)}$$`,
+    r`**Paso 5 · (b) La fórmula, caso finito.** Supón $m(E),m(F)<\infty$. Hace falta una desigualdad auxiliar: *para todo $A\subset\mathbb{R}^{d_1}$ y todo abierto $\mathcal{U}\subset\mathbb{R}^{d_2}$,*
+$$m_*(A\times\mathcal{U})\le m_*(A)\,m(\mathcal{U}).$$
+Se prueba igual que el Paso 3: se cubre $A$ con cubos **abiertos** $Q_j$ de $\sum_j|Q_j|\le m_*(A)+\varepsilon$ (se puede, agrandando un poco cada cubo), cada $Q_j\times\mathcal{U}$ es abierto y por el Paso 2 mide $|Q_j|\,m(\mathcal{U})$, y se suma.
+
+*Cota superior.* Por [[obs-3]] hay abiertos $\mathcal{O}_1\supset E$, $\mathcal{O}_2\supset F$ con $m(\mathcal{O}_i)\le m(\cdot)+\varepsilon$. Entonces
+$$m(E\times F)\le m(\mathcal{O}_1\times\mathcal{O}_2)=m(\mathcal{O}_1)m(\mathcal{O}_2)\le(m(E)+\varepsilon)(m(F)+\varepsilon)\xrightarrow[\varepsilon\to0]{} m(E)m(F).$$`,
+    r`*Cota inferior.* Como $E$ es medible y $m(E)<\infty$, se pueden elegir además $m(\mathcal{O}_1\smallsetminus E)<\varepsilon$ y $m(\mathcal{O}_2\smallsetminus F)<\varepsilon$ (definición de medible, [[def-medible]]). De la inclusión
+$$\mathcal{O}_1\times\mathcal{O}_2\ \subset\ (E\times F)\ \cup\ \big((\mathcal{O}_1\smallsetminus E)\times\mathcal{O}_2\big)\ \cup\ \big(\mathcal{O}_1\times(\mathcal{O}_2\smallsetminus F)\big)$$
+y de la desigualdad auxiliar aplicada a los dos últimos,
+$$m(E)m(F)\ \le\ m(\mathcal{O}_1)m(\mathcal{O}_2)\ \le\ m(E\times F)+\varepsilon\,m(\mathcal{O}_2)+m(\mathcal{O}_1)\,\varepsilon .$$
+Con $m(\mathcal{O}_1)\le m(E)+\varepsilon$ y $m(\mathcal{O}_2)\le m(F)+\varepsilon$ acotados, el error tiende a $0$ y queda $m(E)m(F)\le m(E\times F)$. Junto con la cota superior, **igualdad**.`,
+    r`**Paso 6 · Los casos infinitos.** Ahora se ve por qué el convenio $0\cdot\infty=0$ no es un capricho.
+
+- *$m(E)=0$ (o $m(F)=0$), el otro cualquiera.* El Paso 3 da directamente $m(E\times F)=0$, y el lado derecho es $0\cdot m(F)=0$ por convenio. **Coinciden.**
+- *$m(E)>0$ y $m(F)=\infty$.* Sean $B_k=[-k,k]^{d_i}$. Elige $j$ con $m(E\cap B_j)>0$ —existe por [[cor-3.3|continuidad de la medida]], $m(E\cap B_j)\uparrow m(E)>0$— y observa que $m(F\cap B_k)\uparrow\infty$. Por monotonía y el caso finito,
+$$m(E\times F)\ \ge\ m\big((E\cap B_j)\times(F\cap B_k)\big)=m(E\cap B_j)\,m(F\cap B_k)\xrightarrow[k\to\infty]{}\infty .$$
+Luego $m(E\times F)=\infty=m(E)m(F)$. $\blacksquare$ (b)`,
+    r`*Observación 1 — el recíproco es falso, y es una pregunta de Cierto o Falso perfecta.* Que $E\times F$ sea medible **no** implica que $E$ y $F$ lo sean:
+
+- Si $F=\emptyset$, entonces $E\times F=\emptyset$ es medible sea $E$ lo que sea, incluido el conjunto de Vitali.
+- Peor aún, sin conjuntos vacíos: con $\mathcal{N}\subset[0,1]$ el conjunto de Vitali ([[def-vitali]]), $\mathcal{N}\times\lbrace0\rbrace\subset\mathbb{R}^2$ está contenido en la recta $y=0$, que es nula, luego **es medible con medida $0$** — y su primer factor no es medible.
+
+Moraleja: la medibilidad viaja hacia arriba en el producto, no hacia abajo.`,
+    r`*Observación 2 — dónde se cae la gente.* En el Paso 3. Es tentador escribir "$m(Z\times A)=m(Z)\,m_*(A)=0\cdot m_*(A)=0$" y seguir; pero eso **usa la fórmula (b), que todavía no está probada**, y además $m_*(A)$ puede ser $\infty$, con lo que ni siquiera diría nada. El lema hay que probarlo a mano con recubrimientos, y por eso es el paso caro.
+
+*Observación 3 — hacia el Capítulo 2.* Este ejercicio es el caso más simple del **Teorema de Fubini–Tonelli**: $m(E\times F)=m(E)m(F)$ es $\int\chi_{E\times F}=\int\chi_E\int\chi_F$. Allí se probará que las secciones de un medible de $\mathbb{R}^{d_1+d_2}$ son medibles para casi todo corte — y no para todos, otra vez por culpa de los conjuntos nulos.`
+  ]
+},
+{
+  n: 42, dif: 3, fuente: 'nikola', temas: ['medida', 'valor-intermedio', 'continuidad-medida', 's3'],
+  titulo: 'Un punto que parte un medible en dos mitades iguales',
+  enunciado: r`*(Ejercicio 6 del temario de la I1.)*
+
+Sea $E\subset\mathbb{R}$ medible con $m(E)<\infty$. Prueba que existe $x\in\mathbb{R}$ tal que
+$$m\big(E\cap(-\infty,x)\big)=m\big(E\cap(x,\infty)\big).$$`,
+  pista: r`Mira la función $g(x)=m(E\cap(-\infty,x))$. No hace falta ningún teorema fino para su continuidad: acota $g(y)-g(x)$ por $y-x$ directamente. Después es Bolzano.`,
+  esqueleto: [
+    r`**La función que hay que estudiar.** Define
+$$g:\mathbb{R}\to[0,\infty),\qquad g(x)=m\big(E\cap(-\infty,x)\big).$$
+Está bien definida: $E\cap(-\infty,x)$ es medible (intersección de medibles) y $g(x)\le m(E)<\infty$. Todo el ejercicio es probar que $g$ es continua, calcular sus límites en $\pm\infty$ y aplicar el teorema del valor intermedio.
+
+Si $m(E)=0$ cualquier $x$ sirve, así que se puede suponer $m(E)>0$ (aunque el argumento no lo necesita).`,
+    r`**$g$ es creciente.** Si $x\le y$ entonces $(-\infty,x)\subset(-\infty,y)$, luego $E\cap(-\infty,x)\subset E\cap(-\infty,y)$ y por monotonía ([[obs-1]]) $g(x)\le g(y)$.`,
+    r`**$g$ es $1$-Lipschitz — y aquí está el ejercicio.** Sean $x<y$. Los conjuntos $E\cap(-\infty,x)$ y $E\cap[x,y)$ son medibles y **disjuntos**, y su unión es $E\cap(-\infty,y)$. Por aditividad ([[thm-3.2]]) y como $m(E)<\infty$ se puede restar:
+$$g(y)-g(x)=m\big(E\cap[x,y)\big)\ \le\ m\big([x,y)\big)=y-x .$$
+Junto con lo anterior, para todos $x,y$:
+$$|g(y)-g(x)|\le|y-x| .$$
+Luego $g$ es **uniformemente continua**. (Nótese que la finitud de $m(E)$ se usa dos veces: para que $g$ tome valores finitos y para poder despejar la resta.)`,
+    r`**Los límites en $\pm\infty$.** Aquí sí entra la continuidad de la medida, [[cor-3.3|Corolario 3.3]].
+
+*En $+\infty$:* los conjuntos $E\cap(-\infty,n)$ **crecen** con unión $E$, luego por el Corolario 3.3(i)
+$$\lim_{n\to\infty}g(n)=m(E).$$
+*En $-\infty$:* los conjuntos $E\cap(-\infty,-n)$ **decrecen** con intersección $\emptyset$, y el primero tiene medida finita ($\le m(E)<\infty$), así que el Corolario 3.3(ii) se aplica y
+$$\lim_{n\to\infty}g(-n)=m(\emptyset)=0 .$$
+Como $g$ es creciente, los límites por sucesiones bastan: $\lim_{x\to-\infty}g(x)=0$ y $\lim_{x\to+\infty}g(x)=m(E)$.
+
+**Ojo:** sin $m(E)<\infty$ el segundo límite no se puede concluir con 3.3(ii) — es exactamente la hipótesis que el Ejercicio 5 enseña a no olvidar.`,
+    r`**La otra mitad, en términos de $g$.** Fijado $x$, los tres conjuntos
+$$E\cap(-\infty,x),\qquad E\cap\lbrace x\rbrace,\qquad E\cap(x,\infty)$$
+son medibles, disjuntos dos a dos y su unión es $E$. El de en medio está contenido en $\lbrace x\rbrace$, que es nulo. Por aditividad numerable ([[thm-3.2]]),
+$$m(E)=g(x)+0+m\big(E\cap(x,\infty)\big)\ \Longrightarrow\ m\big(E\cap(x,\infty)\big)=m(E)-g(x).$$
+(Este renglón es el que se salta todo el mundo, y es donde se usa que un punto mide cero.)`,
+    r`**Bolzano.** Define
+$$h(x)=m\big(E\cap(-\infty,x)\big)-m\big(E\cap(x,\infty)\big)=g(x)-\big(m(E)-g(x)\big)=2g(x)-m(E).$$
+Es continua por serlo $g$, y por los límites del paso anterior
+$$\lim_{x\to-\infty}h(x)=-m(E)\le 0,\qquad \lim_{x\to+\infty}h(x)=+m(E)\ge 0 .$$
+Elige $a$ con $h(a)\le0$ y $b>a$ con $h(b)\ge0$. Por el teorema del valor intermedio aplicado a $h$ en $[a,b]$ existe $x\in[a,b]$ con $h(x)=0$, es decir
+$$m\big(E\cap(-\infty,x)\big)=m\big(E\cap(x,\infty)\big)=\frac{m(E)}{2}. \qquad\blacksquare$$`,
+    r`*Observación 1 — el punto no tiene por qué ser único ni estar en $E$.* Si $E=[0,1]\cup[2,3]$, el conjunto de puntos que sirven es todo $[1,2]$, y ninguno salvo los extremos está en $E$. En general el conjunto de soluciones es el intervalo cerrado $\lbrace x: g(x)=m(E)/2\rbrace$, que se reduce a un punto justo cuando $E$ tiene medida positiva en todo entorno de él.
+
+*Observación 2 — se generaliza sin esfuerzo.* El mismo argumento con $g_\lambda(x)=g(x)-\lambda\,m(E)$ da, para cada $\lambda\in[0,1]$, un $x$ con $m(E\cap(-\infty,x))=\lambda\,m(E)$: la medida de un conjunto se puede cortar en **cualquier** proporción. Es el Ejercicio 27 del capítulo (valor intermedio para la medida) en su versión unidimensional.`,
+    r`*Observación 3 — la familia de los tres.* La función $g$ de este ejercicio es la **función de distribución** de $E$: creciente, continua y acotada. Los otros dos ejercicios del profesor la rodean:
+
+- el **Ejercicio 44** prueba que toda función creciente es medible — $g$ lo es, y sin usar nada de aquí;
+- el **Ejercicio 45(b)** prueba que toda continua por la derecha es medible — y $F(x)=m(E\cap(-\infty,x])$, la variante con el corchete cerrado, es creciente y continua por la derecha aunque $E$ no sea de medida finita.
+
+Si en la prueba sale un enunciado con "existe $x$ tal que la medida…", la respuesta casi siempre es *mira la función de distribución y aplica Bolzano*.`
+  ]
+},
+{
+  n: 43, dif: 4, fuente: 'nikola', temas: ['medibilidad', 'lipschitz', 'medida-cero', 's3'],
+  titulo: 'Una aplicación localmente Lipschitz preserva la medibilidad',
+  enunciado: r`*(Ejercicio 8 del temario de la I1.)*
+
+Sea $T:\mathbb{R}^d\to\mathbb{R}^d$ **localmente Lipschitz**: para todo compacto $K\subset\mathbb{R}^d$ existe $M_K>0$ tal que
+$$|Tx-Ty|\le M_K|x-y|\qquad\text{para todos } x,y\in K .$$
+Prueba que $T(E)$ es medible para todo $E\subset\mathbb{R}^d$ medible.`,
+  pista: r`Dos ingredientes y una descomposición. Los ingredientes: una aplicación Lipschitz sobre un compacto manda **nulos en nulos** (mira cómo crece el diámetro de un cubo), y una aplicación continua manda **compactos en compactos**. La descomposición: todo medible es unión numerable de compactos más un conjunto nulo, por el [[cor-3.5|Corolario 3.5(ii)]].`,
+  esqueleto: [
+    r`**Por qué esto no es obvio.** La **imagen** de un medible por una aplicación continua puede **no** ser medible: el Ejercicio 21 construye una función continua y creciente que manda un conjunto medible sobre un conjunto no medible, usando la función de Cantor–Lebesgue. La continuidad no basta porque puede **estirar** un conjunto nulo hasta convertirlo en uno de medida positiva —la escalera del diablo manda $\mathcal{C}$, que es nulo, sobre $[0,1]$— y dentro de un conjunto de medida positiva siempre vive un no medible (Ejercicio 32).
+
+Ser Lipschitz prohíbe exactamente eso: controla cuánto se puede estirar.`,
+    r`**Ingrediente 1 · Lipschitz sobre un compacto manda nulos en nulos.**
+
+*Afirmación.* Si $K$ es compacto, $M=M_K$ la constante de $T$ en $K$, y $Z\subset K$ con $m(Z)=0$, entonces $m_*(T(Z))=0$.
+
+*Prueba.* Dado $\varepsilon>0$, cubre $Z\subset\bigcup_j Q_j$ con cubos cerrados de lado $\ell_j$ y $\sum_j|Q_j|<\varepsilon$. Fija $j$ y toma $x,y\in Z\cap Q_j\subset K$. Como ambos están en $K$,
+$$|Tx-Ty|\le M|x-y|\le M\,\operatorname{diam}(Q_j)=M\sqrt{d}\,\ell_j .$$`,
+    r`Luego $T(Z\cap Q_j)$ tiene diámetro $\le M\sqrt d\,\ell_j$, y **todo conjunto de diámetro $\delta$ cabe en un cubo cerrado de lado $\delta$** (proyecta sobre cada eje: cada proyección es un conjunto de diámetro $\le\delta$, luego cabe en un intervalo de longitud $\delta$). Por monotonía,
+$$m_*\big(T(Z\cap Q_j)\big)\le\big(M\sqrt d\,\ell_j\big)^{d}=\big(M\sqrt d\big)^{d}|Q_j| .$$
+Sumando y usando subaditividad ([[obs-2]]) sobre $T(Z)=\bigcup_j T(Z\cap Q_j)$:
+$$m_*\big(T(Z)\big)\ \le\ \big(M\sqrt d\big)^{d}\sum_j|Q_j|\ <\ \big(M\sqrt d\big)^{d}\,\varepsilon .$$
+La constante $(M\sqrt d)^{d}$ **no depende de $\varepsilon$**, así que haciendo $\varepsilon\to0$ queda $m_*(T(Z))=0$. Por completitud ([[prop-3-2]]), $T(Z)$ es medible. $\square$`,
+    r`**Ingrediente 2 · $T$ manda compactos en compactos.** Localmente Lipschitz implica continua: dado $x_0$, aplica la condición en $K=\overline{B_1(x_0)}$ y sale $|Tx-Tx_0|\le M_K|x-x_0|$ para $x$ cerca de $x_0$. La imagen continua de un compacto es compacta, luego **cerrada**, luego medible ([[prop-3-4]]).
+
+Este es el paso que no necesita nada de teoría de la medida y que, sin embargo, es el que hace que la demostración funcione: los cerrados sí sabemos que son medibles.`,
+    r`**La descomposición de $E$.** Sea $E$ medible. Por [[cor-3.5|Corolario 3.5(ii)]] hay un $F_\sigma$
+$$F=\bigcup_{n\ge1}F_n\subset E,\qquad F_n\ \text{cerrado},\qquad Z:=E\smallsetminus F\ \text{ con } m(Z)=0 .$$
+Cada cerrado se parte en compactos con las bolas $\overline{B_k}=\overline{B_k(0)}$:
+$$F_n=\bigcup_{k\ge1}\big(F_n\cap\overline{B_k}\big),$$
+y $F_n\cap\overline{B_k}$ es cerrado y acotado, luego **compacto**. Reindexando la familia numerable $\lbrace F_n\cap\overline{B_k}\rbrace_{n,k}$ como $\lbrace K_i\rbrace_{i\ge1}$,
+$$E=\Big(\bigcup_{i\ge1}K_i\Big)\ \cup\ Z,\qquad K_i\ \text{compacto},\quad m(Z)=0 .$$
+*Todo medible es un $\sigma$-compacto más un nulo*: esta frase vale su peso en oro.`,
+    r`**Se junta todo.** La imagen de una unión es la unión de las imágenes —esto sí vale siempre, a diferencia de lo que pasa con intersecciones y complementos—, luego
+$$T(E)=\Big(\bigcup_{i\ge1}T(K_i)\Big)\ \cup\ T(Z).$$
+- Cada $T(K_i)$ es compacto por el Ingrediente 2, luego medible.
+- Para $T(Z)$: parte $Z=\bigcup_k(Z\cap\overline{B_k})$. Cada $Z\cap\overline{B_k}$ es nulo y vive dentro del **compacto** $\overline{B_k}$, así que el Ingrediente 1 con $K=\overline{B_k}$ da $m\big(T(Z\cap\overline{B_k})\big)=0$. Entonces
+$$T(Z)=\bigcup_k T\big(Z\cap\overline{B_k}\big)$$
+es unión numerable de nulos, luego nulo ([[obs-2]]) y medible.`,
+    r`Por tanto $T(E)$ es una **unión numerable de conjuntos medibles**, y por [[prop-3-3]] es medible. $\blacksquare$
+
+De paso ha salido gratis un poco más: $m(T(E))\le\sum_i m(T(K_i))$, y si $T$ es globalmente Lipschitz con constante $M$, el Ingrediente 1 se aplica a cualquier conjunto y da
+$$m_*\big(T(A)\big)\ \le\ \big(M\sqrt d\big)^{d}\,m_*(A)\qquad\text{para todo } A\subset\mathbb{R}^d .$$`,
+    r`*Observación 1 — dónde se usa cada hipótesis.* Vale la pena tenerlo claro porque es lo que un corrector busca:
+
+- **Lipschitz local** $\to$ nulos van a nulos. Sin esto se cae todo (Ejercicio 21).
+- **Continuidad** (que se deduce de lo anterior) $\to$ compactos van a compactos, que es de donde salen los conjuntos medibles.
+- **$E$ medible** $\to$ la descomposición $\sigma$-compacto $+$ nulo. Para $E$ arbitrario el enunciado es falso: $T=\mathrm{id}$ es Lipschitz y manda el conjunto de Vitali en sí mismo.`,
+    r`*Observación 2 — el caso estrella.* Toda función $C^1$ es localmente Lipschitz: en un compacto convexo, el teorema del valor medio da $M_K=\sup_K\|DT\|$. En particular **toda aplicación $C^1$ de $\mathbb{R}^d$ en $\mathbb{R}^d$ preserva la medibilidad**, y toda transformación lineal invertible también (Ejercicio 8), donde además la medida se multiplica exactamente por $|\det L|$.
+
+*Observación 3 — cuidado con el sentido de la flecha.* Este ejercicio habla de **imágenes**, $T(E)$. Para **preimágenes** la situación es la contraria: $T^{-1}(B)$ es boreliano para todo boreliano $B$ solo con que $T$ sea continua (Ejercicio 45(a)), pero $T^{-1}$ de un medible Lebesgue puede no ser medible. Las dos direcciones se comportan de forma distinta y confundirlas es el error clásico.`
+  ]
+},
+{
+  n: 44, dif: 1, fuente: 'nikola', temas: ['medibilidad', 'borel', 'monotonas', 's4'],
+  titulo: 'Las funciones crecientes son medibles',
+  enunciado: r`*(Ejercicio 13 del temario de la I1.)*
+
+Prueba que toda función creciente $f:\mathbb{R}\to\mathbb{R}$ es medible. (*Creciente* en sentido amplio: $x\le y\Rightarrow f(x)\le f(y)$.)`,
+  pista: r`No hace falta ningún teorema: mira qué forma tiene el conjunto $\lbrace f>a\rbrace$ y responde en una línea. La monotonía dice que si un punto está, todos los de su derecha también.`,
+  esqueleto: [
+    r`**Lo que hay que comprobar.** Por [[def-funcion-medible]] basta ver que $\lbrace x: f(x)>a\rbrace$ es medible para todo $a\in\mathbb{R}$ (una de las cuatro formas equivalentes de la definición; con $>$ el argumento sale más limpio que con $<$).`,
+    r`**$\lbrace f>a\rbrace$ está cerrado hacia la derecha.** Sea $S_a=\lbrace x\in\mathbb{R}: f(x)>a\rbrace$. Si $x\in S_a$ e $y>x$, la monotonía da $f(y)\ge f(x)>a$, luego $y\in S_a$. Es decir:
+$$x\in S_a,\ y\ge x\ \Longrightarrow\ y\in S_a .$$
+Un subconjunto de $\mathbb{R}$ con esa propiedad se llama *hacia arriba*, y solo hay cuatro formas posibles.`,
+    r`**Los cuatro casos.** Sea $c=\inf S_a\in[-\infty,+\infty]$.
+
+- Si $S_a=\emptyset$: es medible.
+- Si $c=-\infty$: entonces $S_a=\mathbb{R}$, porque todo real está a la derecha de algún elemento de $S_a$.
+- Si $c\in\mathbb{R}$ y $c\in S_a$: entonces $S_a=[c,\infty)$.
+- Si $c\in\mathbb{R}$ y $c\notin S_a$: entonces $S_a=(c,\infty)$.
+
+En efecto, en los dos últimos casos $S_a$ contiene a todo $y>c$ (hay algún $x\in S_a$ con $x<y$ por definición de ínfimo, y se aplica el paso anterior) y no contiene ningún $y<c$.`,
+    r`**Conclusión.** En los cuatro casos $S_a$ es un **intervalo**, luego un boreliano, luego medible. Como esto vale para todo $a\in\mathbb{R}$, $f$ es medible. $\blacksquare$
+
+De hecho se ha probado algo más fuerte: $\lbrace f>a\rbrace$ es siempre **boreliano**, así que $f$ es *Borel-medible*, no solo Lebesgue-medible.`,
+    r`*Observación 1 — Borel-medible es estrictamente mejor, y aquí se nota.* La Propiedad 1 de §4 tiene una asimetría famosa: si $f$ es medible y $\Phi$ continua, $\Phi\circ f$ es medible, pero $f\circ\Phi$ puede **no** serlo (Ejercicio 35). Con $f$ **Borel**-medible la composición $f\circ\Phi$ sí es medible para toda $\Phi$ medible, porque
+$$(f\circ\Phi)^{-1}\big((a,\infty)\big)=\Phi^{-1}\big(f^{-1}((a,\infty))\big)=\Phi^{-1}(\text{boreliano}),$$
+y la preimagen de un boreliano por una función medible es medible. Como las crecientes son Borel-medibles, **componer con una creciente nunca da problemas**.`,
+    r`*Observación 2 — segunda demostración, la de los saltos.* Una función creciente solo puede tener discontinuidades de **salto**, y a cada punto de salto $x$ se le puede asociar un racional distinto dentro del intervalo $\big(f(x^-),f(x^+)\big)$, que es no vacío. Como los saltos tienen intervalos disjuntos, la asignación es inyectiva y el conjunto $D$ de discontinuidades es **numerable**, luego nulo.
+
+Entonces $f$ coincide en casi todo punto con el límite puntual de las escalonadas $f_n(x)=f\big(2^{-n}\lfloor 2^n x\rfloor\big)$, que son medibles; por la Propiedad 5 el límite es medible y por la Propiedad 6 (completitud) $f$ también. Es más maquinaria para lo mismo, pero es exactamente la técnica del **Ejercicio 45(b)**, así que conviene haberla visto.`,
+    r`*Observación 3 — el enunciado no depende de la monotonía estricta ni del signo.* Si $f$ es decreciente, aplica lo anterior a $-f$. Si $f:\mathbb{R}\to[-\infty,\infty]$ toma valores infinitos, el mismo argumento vale palabra por palabra. Y si $f$ es monótona solo en cada trozo de una partición numerable de $\mathbb{R}$, también: la unión numerable de medibles es medible.
+
+*Por qué está en el temario.* Es el calentamiento del bloque (III) y el sitio donde se ve que la medibilidad es una condición **muy** débil: una función creciente puede ser discontinua en todos los racionales y sigue siendo medible sin esfuerzo.`
+  ]
+},
+{
+  n: 45, dif: 3, fuente: 'nikola', temas: ['borel', 'medibilidad', 's4'],
+  titulo: 'Preimágenes de borelianos y funciones continuas por la derecha',
+  enunciado: r`*(Ejercicio 14 del temario de la I1.)*
+
+  **(a)** Sea $f:\mathbb{R}^n\to\mathbb{R}^m$ continua y $B\in\mathcal{B}(\mathbb{R}^m)$ un boreliano. Prueba que $f^{-1}(B)\in\mathcal{B}(\mathbb{R}^n)$.
+  *(Sugerencia: considera $\mathcal{A}:=\lbrace E\subset\mathbb{R}^m : f^{-1}(E)\in\mathcal{B}(\mathbb{R}^n)\rbrace$ y muestra que $\mathcal{A}\supset\mathcal{B}(\mathbb{R}^m)$.)*
+
+  **(b)** Sea $f:\mathbb{R}\to\mathbb{R}$ **continua por la derecha**: $\lim_{y\to x^+}f(y)=f(x)$ para todo $x\in\mathbb{R}$. Prueba que $f$ es medible.`,
+  pista: r`(a) Es el **principio de la buena clase**: en vez de perseguir un boreliano cualquiera —que no se sabe cómo es—, se comprueba que la familia de los conjuntos que funcionan es una σ-álgebra y contiene a los abiertos. (b) Aproxima $x$ **por la derecha** con puntos diádicos: $x_n=2^{-n}\lceil 2^n x\rceil$.`,
+  esqueleto: [
+    r`**(a) El problema, y por qué el ataque directo no funciona.** $\mathcal{B}(\mathbb{R}^m)$ se define como la **σ-álgebra más pequeña que contiene a los abiertos**: sus elementos no tienen una descripción explícita, así que no se puede "tomar un boreliano $B$ y ver qué le pasa". Hay que darle la vuelta al problema.`,
+    r`**La buena clase.** Define
+$$\mathcal{A}:=\big\lbrace E\subset\mathbb{R}^m\ :\ f^{-1}(E)\in\mathcal{B}(\mathbb{R}^n)\big\rbrace .$$
+La estrategia es probar que $\mathcal{A}$ es una σ-álgebra que contiene a los abiertos; como $\mathcal{B}(\mathbb{R}^m)$ es la **más pequeña** con esa propiedad, saldrá $\mathcal{B}(\mathbb{R}^m)\subset\mathcal{A}$, que es exactamente lo pedido.
+
+Todo descansa en que la preimagen **conmuta con todas las operaciones de conjuntos**, cosa que la imagen directa no hace.`,
+    r`**$\mathcal{A}$ es una σ-álgebra.**
+
+- *Contiene el total:* $f^{-1}(\mathbb{R}^m)=\mathbb{R}^n$, que es abierto y por tanto boreliano. Luego $\mathbb{R}^m\in\mathcal{A}$.
+- *Cerrada por complementos:* $f^{-1}(E^{c})=\big(f^{-1}(E)\big)^{c}$. Si $f^{-1}(E)$ es boreliano, su complemento también, porque $\mathcal{B}(\mathbb{R}^n)$ es una σ-álgebra. Luego $E\in\mathcal{A}\Rightarrow E^{c}\in\mathcal{A}$.
+- *Cerrada por uniones numerables:* $f^{-1}\big(\bigcup_k E_k\big)=\bigcup_k f^{-1}(E_k)$. Unión numerable de borelianos es boreliano. Luego $E_k\in\mathcal{A}\ \forall k\Rightarrow\bigcup_k E_k\in\mathcal{A}$.
+
+Las dos identidades de conjuntos se comprueban en un renglón mirando $x$: $x\in f^{-1}(E^c)\iff f(x)\notin E\iff x\notin f^{-1}(E)$, e igual con la unión.`,
+    r`**$\mathcal{A}$ contiene a los abiertos.** Si $\mathcal{U}\subset\mathbb{R}^m$ es abierto, la continuidad de $f$ dice precisamente que $f^{-1}(\mathcal{U})$ es abierto en $\mathbb{R}^n$, luego boreliano, luego $\mathcal{U}\in\mathcal{A}$.
+
+**Conclusión de (a).** $\mathcal{A}$ es una σ-álgebra que contiene a los abiertos de $\mathbb{R}^m$; por minimalidad de $\mathcal{B}(\mathbb{R}^m)$,
+$$\mathcal{B}(\mathbb{R}^m)\subset\mathcal{A},$$
+es decir, $f^{-1}(B)\in\mathcal{B}(\mathbb{R}^n)$ para todo boreliano $B$. $\blacksquare$ (a)`,
+    r`*Nota sobre (a): lo análogo con medibles Lebesgue es **falso**.* Si $\Phi$ es continua y $E$ es Lebesgue-medible, $\Phi^{-1}(E)$ puede no ser medible — el Ejercicio 35 lo construye con la función de Cantor–Lebesgue. La demostración de arriba se rompe en el último paso: $\mathcal{L}(\mathbb{R}^m)$ **no** es la σ-álgebra más pequeña que contiene a los abiertos, es bastante más grande (Ejercicio 40). Sin minimalidad no hay argumento.`,
+    r`**(b) La idea.** Se construye una sucesión de funciones **escalonadas** $f_n$ que convergen puntualmente a $f$, y se aplica la Propiedad 5 de §4 (el límite puntual de medibles es medible). El único sitio donde entra la continuidad por la derecha es en la convergencia, y por eso los puntos de aproximación tienen que acercarse a $x$ **desde la derecha**.
+
+Define, para $n\ge1$,
+$$f_n(x):=f\Big(\frac{\lceil 2^n x\rceil}{2^n}\Big).$$`,
+    r`**$f_n$ es escalonada, luego medible.** Para $k\in\mathbb{Z}$ y $x\in\big(\tfrac{k-1}{2^n},\tfrac{k}{2^n}\big]$ se tiene $\lceil 2^n x\rceil=k$, luego
+$$f_n=\sum_{k\in\mathbb{Z}}f\Big(\frac{k}{2^n}\Big)\,\chi_{\left(\frac{k-1}{2^n},\,\frac{k}{2^n}\right]} ,$$
+una función constante a trozos sobre una partición numerable de $\mathbb{R}$ en intervalos. Para cualquier $a$,
+$$\lbrace f_n<a\rbrace=\bigcup\Big\lbrace \Big(\tfrac{k-1}{2^n},\tfrac{k}{2^n}\Big]\ :\ k\in\mathbb{Z},\ f(k/2^n)<a\Big\rbrace$$
+es una unión numerable de intervalos, luego boreliana. Así que cada $f_n$ es medible (de hecho Borel-medible).`,
+    r`**$f_n\to f$ puntualmente.** Fija $x$ y escribe $x_n=2^{-n}\lceil 2^n x\rceil$. Como $\lceil t\rceil\in[t,t+1)$,
+$$x\ \le\ x_n\ <\ x+2^{-n} .$$
+Dos consecuencias: $x_n\to x$, y **siempre $x_n\ge x$**, es decir, la aproximación llega por la derecha. Por continuidad por la derecha en $x$,
+$$f_n(x)=f(x_n)\ \xrightarrow[n\to\infty]{}\ f(x).$$
+(Los índices con $x_n=x$ —que ocurren cuando $2^n x$ es entero— dan directamente $f(x)$, y los demás tienden a $f(x)$ por el límite lateral. En ambos casos la sucesión converge a $f(x)$.)`,
+    r`**Conclusión de (b).** $f$ es el límite puntual de la sucesión de funciones medibles $\lbrace f_n\rbrace$, luego es medible por la **Propiedad 5** de §4. $\blacksquare$ (b)
+
+Igual que en el Ejercicio 44, lo que ha salido es Borel-medibilidad: cada $f_n$ es Borel-medible y $\lbrace\lim f_n<a\rbrace$ se escribe con uniones e intersecciones numerables de borelianos.`,
+    r`*Observación 1 — la mitad izquierda.* Si $f$ es continua **por la izquierda**, se usa $\lfloor\ \rfloor$ en vez de $\lceil\ \rceil$: $f_n(x)=f\big(2^{-n}\lfloor 2^n x\rfloor\big)$, que cumple $x-2^{-n}<x_n\le x$. Todo lo demás es idéntico. La elección del redondeo es lo **único** que hay que ajustar, y equivocarse ahí es el error típico: con $\lfloor\ \rfloor$ y continuidad por la derecha la demostración no cierra.
+
+*Observación 2 — qué se usó de verdad.* Solo la existencia del límite lateral correcto en cada punto. En particular el mismo argumento prueba que toda función **reglada** (con límites laterales en todo punto) es medible, y da otra demostración del Ejercicio 44, porque una función creciente es continua por la derecha salvo en un conjunto numerable y se puede corregir ahí.`,
+    r`*Observación 3 — la conexión con los otros dos.* La función de distribución $F(x)=m\big(E\cap(-\infty,x]\big)$ de un medible $E$ es creciente **y** continua por la derecha: continua por la derecha porque $E\cap(-\infty,x+1/n]$ decrece hacia $E\cap(-\infty,x]$ y se aplica [[cor-3.3|Corolario 3.3(ii)]] cuando $m(E)<\infty$. Los Ejercicios 42, 44 y 45 son tres cortes del mismo objeto, y en la prueba suelen aparecer juntos.`
+  ]
 }
 ];
 

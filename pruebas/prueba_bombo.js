@@ -21,6 +21,22 @@ chk(TOTALES.tru === TRUCOS.length, "trucos: " + TOTALES.tru + " vs " + TRUCOS.le
 chk(TOTALES.enu === EJERCICIOS.length + PROBLEMAS.length,
     "enunciados: " + TOTALES.enu);
 chk(TOTALES.pru === TOTAL_UNIDADES, "pruebas: " + TOTALES.pru + " vs " + TOTAL_UNIDADES);
+chk(TOTALES.cf === VF.length, "cierto o falso: " + TOTALES.cf + " vs " + VF.length);
+
+/* Las fichas de cierto o falso son cartas CERRADAS: la ruleta les pinta los
+   dos botones y compara con `correcta`. Si alguna llegara como 'abierta' se
+   quedaria sin botones y sin manera de responderla. */
+BARAJA.filter(function (c) { return c.material === 'cf'; }).forEach(function (c) {
+  chk(c.tipo === 'vf', c.id + ": deberia ser una carta de verdadero/falso");
+  chk(typeof c.correcta === 'boolean', c.id + ": sin veredicto booleano");
+  chk(c.respuesta.length > 0 && c.respuesta[0].pasos.length > 0,
+      c.id + ": sin demostracion ni contraejemplo");
+  chk(c.secciones.length > 0, c.id + ": sin seccion, se caeria de todo filtro por §");
+});
+/* El temario llega hasta §1.4: ninguna ficha puede caer en §5. */
+chk(!BARAJA.some(function (c) {
+  return c.material === 'cf' && c.secciones.indexOf('s5') !== -1;
+}), "hay cierto/falso etiquetado en §5, que no entra en la I1");
 
 /* Toda carta tiene que ser jugable: id único, pregunta, y una respuesta con
    algo dentro. Esto es lo que caza un escalón o un problema mal escrito. */

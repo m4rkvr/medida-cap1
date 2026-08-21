@@ -25,7 +25,16 @@ while ((m = re2.exec(texto))) { if (!REFS.has(m[1])) idsFaltantes['link:' + m[1]
 var faltan = Object.keys(idsFaltantes);
 chk(faltan.length === 0, "referencias inexistentes -> " + faltan.join(' | '));
 
-chk(EJERCICIOS.length === 39, "esperaba 39 ejercicios, hay " + EJERCICIOS.length);
+/* 39 de Stein-Shakarchi (sin `fuente`) mas los 6 del temario de la I1, que
+   vienen de Tao y del profesor y por eso llevan `fuente`. La lista se parte
+   por ese campo en la vista de ejercicios, asi que se comprueba aqui. */
+var DE_STEIN = EJERCICIOS.filter(function (e) { return !e.fuente; });
+var DE_I1    = EJERCICIOS.filter(function (e) { return !!e.fuente; });
+chk(DE_STEIN.length === 39, "esperaba 39 ejercicios de Stein, hay " + DE_STEIN.length);
+chk(DE_I1.length === 6, "esperaba 6 ejercicios del temario I1, hay " + DE_I1.length);
+DE_I1.forEach(function (e) {
+  chk(e.fuente === 'tao' || e.fuente === 'nikola', "fuente rara en " + e.n + ": " + e.fuente);
+});
 chk(PROBLEMAS.length === 7, "esperaba 7 problemas, hay " + PROBLEMAS.length);
 EJERCICIOS.concat(PROBLEMAS).forEach(function(e) {
   chk(!!e.titulo && !!e.enunciado, "ejercicio " + e.n + " incompleto");
@@ -33,7 +42,7 @@ EJERCICIOS.concat(PROBLEMAS).forEach(function(e) {
   chk((e.esqueleto || []).length > 0, "ejercicio " + e.n + " sin esqueleto");
   chk(!!e.pista, "ejercicio " + e.n + " sin pista");
 });
-var esperado = []; for (var i = 1; i <= 39; i++) esperado.push(i);
+var esperado = []; for (var i = 1; i <= 45; i++) esperado.push(i);
 chk(EJERCICIOS.map(function(e){ return e.n; }).join(',') === esperado.join(','), "numeracion de ejercicios rota");
 
 chk(TODAS.length > 60, "pocas tarjetas: " + TODAS.length);
@@ -151,9 +160,124 @@ if (typeof EXAMEN !== 'undefined' && EXAMEN) {
   chk(faltaPara('esto-no-es-una-fecha') === null, "una fecha invalida deberia dar null");
 }
 
+/* ---------------------------------------------------------- el temario de la I1
+
+   Aqui se guardan las dos cosas que se rompen solas al editar contenido a
+   mano: que RUTA cubra los 14 ejercicios del PDF y ni uno mas, y que todo
+   lo que apunta a un teorema o a un ejercicio apunte a algo que existe. */
+
+chk(TEMARIO.length === 3, "el temario tiene " + TEMARIO.length + " bloques, no 3");
+var bloquesEsperados = ['I', 'II', 'III'];
+chk(TEMARIO.map(function (t) { return t.n; }).join(',') === bloquesEsperados.join(','),
+    "los bloques del temario no son I, II, III");
+
+TEMARIO.forEach(function (t) {
+  chk(t.refs.length > 0, "bloque " + t.n + " sin refs");
+  t.refs.forEach(function (id) {
+    chk(REFS.has(id), "temario " + t.n + ": ref inexistente " + id);
+  });
+  t.secciones.forEach(function (s) {
+    chk(SECCIONES.some(function (x) { return x.id === s; }),
+        "temario " + t.n + ": seccion inexistente " + s);
+  });
+});
+
+/* Los 14 items, en orden y sin huecos. Es la comprobacion que evita el fallo
+   silencioso de borrar un item al editar y no enterarse. */
+chk(RUTA.length === 14, "la ruta tiene " + RUTA.length + " items, no 14");
+var esperadaRuta = [];
+for (var ri = 1; ri <= 14; ri++) esperadaRuta.push(ri);
+chk(RUTA.map(function (x) { return x.i; }).join(',') === esperadaRuta.join(','),
+    "los items de la ruta no van del 1 al 14 en orden");
+
+/* Cada bloque del temario declara sus items y la ruta tiene que estar de
+   acuerdo: sin esto los dos listados se desincronizan sin avisar. */
+var itemsDeclarados = [];
+TEMARIO.forEach(function (t) { itemsDeclarados = itemsDeclarados.concat(t.items); });
+chk(itemsDeclarados.slice().sort(function (a, b) { return a - b; }).join(',') === esperadaRuta.join(','),
+    "los items que declara TEMARIO no son los 14 de RUTA");
+
+RUTA.forEach(function (x) {
+  chk(!!x.fuente && !!x.etiqueta, "item " + x.i + " sin fuente o sin etiqueta");
+  chk(bloquesEsperados.indexOf(x.bloque) !== -1, "item " + x.i + ": bloque raro " + x.bloque);
+  chk(x.ejs.length > 0, "item " + x.i + " no apunta a ningun ejercicio");
+  x.ejs.forEach(function (n) {
+    chk(!!ejercicio(n), "item " + x.i + " apunta al ejercicio " + n + ", que no existe");
+  });
+  chk(!!x.porQueEntra && !!x.comoSeTeOcurre, "item " + x.i + " sin capa de examen");
+  chk(x.queMiraElCorrector.length > 0 && x.errores.length > 0 && x.variantes.length > 0,
+      "item " + x.i + ": alguna de las tres listas esta vacia");
+  chk(TEMARIO.some(function (t) { return t.n === x.bloque && t.items.indexOf(x.i) !== -1; }),
+      "item " + x.i + ": su bloque " + x.bloque + " no lo declara");
+});
+
+/* Los seis ejercicios nuevos tienen que estar en la ruta, o se habrian
+   escrito para nada. */
+DE_I1.forEach(function (e) {
+  chk(EJS_DEL_TEMARIO.indexOf(e.n) !== -1,
+      "el ejercicio " + e.n + " es del temario I1 y la ruta no lo enlaza");
+});
+
+/* Cierto o falso. El veredicto sin razon no vale nada — es literalmente lo
+   que dice el enunciado del profesor — asi que se comprueba que ninguna
+   ficha se quede sin ella. */
+var idsVF = {};
+chk(VF.length >= 40, "pocas fichas de cierto o falso: " + VF.length);
+VF.forEach(function (v) {
+  chk(!idsVF[v.id], "cierto/falso duplicado: " + v.id); idsVF[v.id] = 1;
+  chk(v.veredicto === 'Cierto' || v.veredicto === 'Falso',
+      v.id + ": veredicto raro -> " + v.veredicto);
+  chk(!!v.afirmacion, v.id + " sin afirmacion");
+  chk((v.razon || []).length > 0, v.id + " sin demostracion ni contraejemplo");
+  chk(bloquesEsperados.indexOf(v.bloque) !== -1, v.id + ": bloque raro " + v.bloque);
+  chk(v.dif >= 1 && v.dif <= 5, v.id + ": dificultad rara");
+  (v.refs || []).forEach(function (id) {
+    chk(REFS.has(id), v.id + ": ref inexistente " + id);
+  });
+});
+/* Los tres bloques tienen que tener fichas: un bloque vacio deja media
+   materia sin practicar y no lo cazaria nada. */
+bloquesEsperados.forEach(function (b) {
+  chk(vfDeBloque(b).length >= 10, "el bloque " + b + " solo tiene " + vfDeBloque(b).length + " fichas");
+});
+
+/* Chuleta y errores: las tablas mal formadas son el fallo tipico al editar
+   a mano, y en la pagina salen como filas descuadradas sin que nada pete. */
+chk(CHULETA.length > 0, "la chuleta esta vacia");
+CHULETA.forEach(function (c) {
+  chk(!!c.titulo, "bloque de chuleta sin titulo: " + c.id);
+  chk(!!c.md || !!c.tabla, c.id + ": ni texto ni tabla");
+  if (c.tabla) {
+    chk(c.tabla.cols.length > 0, c.id + ": tabla sin columnas");
+    c.tabla.filas.forEach(function (f, i) {
+      chk(f.length === c.tabla.cols.length,
+          c.id + ": la fila " + (i + 1) + " tiene " + f.length + " celdas y hay " +
+          c.tabla.cols.length + " columnas");
+    });
+  }
+});
+
+chk(ERRORES.length > 0, "no hay errores tipicos");
+ERRORES.forEach(function (e) {
+  chk(!!e.que && !!e.porQue && !!e.comoSeArregla, e.id + ": ficha de error incompleta");
+  chk(e.gravedad >= 1 && e.gravedad <= 3, e.id + ": gravedad rara");
+  chk((e.donde || []).length > 0, e.id + ": no dice donde pasa");
+});
+
+/* Las referencias internas [[...]] de todo el archivo, como se hace arriba
+   con las secciones. */
+var idsI1 = {};
+var textoI1 = JSON.stringify(TEMARIO) + JSON.stringify(FUERA) + JSON.stringify(RUTA) +
+              JSON.stringify(VF) + JSON.stringify(CHULETA) + JSON.stringify(ERRORES);
+var m3, re3 = /\[\[([a-zA-Z0-9._-]+)(\||\]\])/g;
+while ((m3 = re3.exec(textoI1))) { if (!REFS.has(m3[1])) idsI1['link:' + m3[1]] = 1; }
+chk(Object.keys(idsI1).length === 0,
+    "i1.js enlaza a referencias inexistentes -> " + Object.keys(idsI1).join(' | '));
+
 return JSON.stringify({
   secciones: SECCIONES.length, bloques: totalBloques, teoremas: thms, definiciones: defs,
   ejercicios: EJERCICIOS.length, problemas: PROBLEMAS.length,
+  temarioI1: RUTA.length, ciertoFalso: VF.length, chuleta: CHULETA.length, erroresTipicos: ERRORES.length,
   tarjetas: TODAS.length, manuales: CARTAS.length, automaticas: TODAS.length - CARTAS.length,
   porMazo: porMazo, nodos: g.nodos.length, aristas: g.aristas.length,
   FALLOS: fallos

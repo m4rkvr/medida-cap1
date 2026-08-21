@@ -34,6 +34,7 @@ MODULOS = [
     ('content/ejercicios.js', None),
     ('content/cards.js', None),
     ('content/examen.js', None),
+    ('content/i1.js', None),
 ]
 
 

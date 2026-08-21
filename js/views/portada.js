@@ -13,6 +13,7 @@ import { MATERIALES, TOTALES, BARAJA } from '../bombo.js';
 import { PRUEBAS } from '../../content/pruebas.js';
 import { examenVigente, faltaPara } from '../../content/examen.js';
 import { codificar } from '../bombo.js';
+import { RUTA, VF } from '../../content/i1.js';
 
 /* ------------------------------------------------------------ cuenta atrás */
 
@@ -42,10 +43,6 @@ function pintarExamen(host) {
   const ex = examenVigente();
   if (!ex) { caja.remove(); return; }
 
-  // Bombo: todo lo del capítulo, que es lo que entra en la interrogación.
-  const rutaRepaso = '#/ruleta?b=' + encodeURIComponent(codificar({
-    m: ['esc', 'enu', 'tar'], s: null, d: null, t: null, e: null
-  }));
 
   if (ex.falta.fase === 'durante') {
     caja.className = 'cd-tira durante';
@@ -66,7 +63,7 @@ function pintarExamen(host) {
       <span>${ex.etiqueta} · ${ex.zona}</span>
     </div>
     <div class="cd-reloj" data-reloj>${relojHTML(ex.falta)}</div>
-    <a class="btn gold" href="${rutaRepaso}">🎲 Repasar ahora</a>`;
+    <a class="btn gold" href="#/i1">🎯 Ir al temario</a>`;
 
   const reloj = caja.querySelector('[data-reloj]');
   const tic = setInterval(() => {
@@ -128,6 +125,16 @@ export function vistaPortada(host) {
     </header>
 
     <section class="pt-tarjetas">
+
+      <a class="pt-tarjeta destacada" href="#/i1">
+        <div class="pt-tarjeta-ico">🎯</div>
+        <h2>El temario de la I1</h2>
+        <p>Lo que de verdad entra en la Interrogación 1: los ${RUTA.length} ejercicios de
+           práctica del temario oficial con lo que espera el corrector, ${VF.length} fichas de
+           <b>Cierto o falso</b> con sus contraejemplos, la chuleta de memoria y un repaso
+           por cajas que <b>termina</b>.</p>
+        <span class="pt-mas">Abrir el temario →</span>
+      </a>
 
       <a class="pt-tarjeta destacada" href="#/bombo">
         <div class="pt-tarjeta-ico">🎰</div>

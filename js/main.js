@@ -12,6 +12,7 @@ import { PRUEBAS } from '../content/pruebas.js';
 import { TOTAL_TRUCOS } from '../content/trucos.js';
 import { BARAJA, TOTALES, filtrar, decodificar } from './bombo.js';
 import { examenVigente } from '../content/examen.js';
+import { RUTA, VF } from '../content/i1.js';
 import { aplicarTema } from './temas.js';
 import { VIZ } from './viz/index.js';
 
@@ -27,6 +28,8 @@ import { vistaTrucos } from './views/trucos.js';
 import { vistaQuiz } from './views/quiz.js';
 import { vistaAjustes } from './views/settings.js';
 import { vistaPruebas, vistaPrueba } from './views/pruebas.js';
+import { vistaI1, vistaI1Item, vistaI1Chuleta } from './views/i1.js';
+import { vistaI1VF, vistaI1Leitner } from './views/i1-repaso.js';
 
 const vista = () => document.getElementById('view');
 
@@ -97,6 +100,28 @@ function pintarSidebar() {
     ${avisoExamen}
 
     <div class="side-group">
+      <div class="side-label">Interrogación 1</div>
+      <a class="side-link destacado" href="#/i1" data-ruta="#/i1">
+        <span class="side-ico">🎯</span>
+        <span class="side-txt">El temario de la I1</span>
+        <span class="side-badge soft">${RUTA.length}</span>
+      </a>
+      <a class="side-link" href="#/i1/vf" data-ruta="#/i1/vf">
+        <span class="side-ico">⚖️</span>
+        <span class="side-txt">Cierto o falso</span>
+        <span class="side-badge soft">${VF.length}</span>
+      </a>
+      <a class="side-link" href="#/i1/repaso" data-ruta="#/i1/repaso">
+        <span class="side-ico">🗂️</span>
+        <span class="side-txt">Repaso por cajas</span>
+      </a>
+      <a class="side-link" href="#/i1/chuleta" data-ruta="#/i1/chuleta">
+        <span class="side-ico">📋</span>
+        <span class="side-txt">Chuleta y errores</span>
+      </a>
+    </div>
+
+    <div class="side-group">
       <div class="side-label">Practicar</div>
       <a class="side-link destacado" href="#/ruleta" data-ruta="#/ruleta">
         <span class="side-ico">🎰</span><span class="side-txt">La ruleta</span>
@@ -150,7 +175,7 @@ function pintarSidebar() {
         <span class="side-ico">⚙️</span><span class="side-txt">Ajustes · qué es esto</span>
       </a>
       <div class="side-foot-txt">
-        <kbd>r</kbd> ruleta · <kbd>m</kbd> menú · <kbd>?</kbd> ayuda
+        <kbd>i</kbd> I1 · <kbd>r</kbd> ruleta · <kbd>m</kbd> menú · <kbd>?</kbd> ayuda
       </div>
     </div>`;
 
@@ -163,7 +188,8 @@ function marcarActiva() {
     // Los detalles de ejercicio (#/ej/7) mantienen encendida la entrada de la lista
     const ruta = a.dataset.ruta;
     const activo = ruta === actual ||
-      (ruta === '#/ejercicios' && (actual.startsWith('#/ej/') || actual.startsWith('#/pr/')));
+      (ruta === '#/ejercicios' && (actual.startsWith('#/ej/') || actual.startsWith('#/pr/'))) ||
+      (ruta === '#/i1' && actual.startsWith('#/i1/ej/'));
     a.classList.toggle('active', activo);
   });
 }
@@ -192,6 +218,11 @@ function montar(fn) {
 router.ruta('/',             montar(vistaPortada));
 router.ruta('/s/:id',        montar((v, a) => vistaSeccion(v, a.id, a._params.ancla)));
 router.ruta('/ejercicios',   montar(vistaEjercicios));
+router.ruta('/i1',           montar(vistaI1));
+router.ruta('/i1/ej/:i',     montar((v, a) => vistaI1Item(v, a.i)));
+router.ruta('/i1/vf',        montar(vistaI1VF));
+router.ruta('/i1/chuleta',   montar(vistaI1Chuleta));
+router.ruta('/i1/repaso',    montar(vistaI1Leitner));
 router.ruta('/ruleta',       montar((v, a) => vistaRuleta(v, a._params.b || '')));
 router.ruta('/bombo',        montar((v, a) => vistaBombo(v, a._params.b || '')));
 router.ruta('/quiz',         montar(vistaQuiz));
@@ -290,6 +321,7 @@ function atajos(ev) {
 
   switch (ev.key) {
     case 'e': router.navegar('/ejercicios'); break;
+    case 'i': router.navegar('/i1'); break;
     case 'r': router.navegar('/ruleta'); break;
     case 'b': router.navegar('/bombo'); break;
     case 's': audio.alternarSilencio(); pintarMute(); audio.click(); break;
@@ -300,7 +332,7 @@ function atajos(ev) {
 }
 
 function mostrarAyuda() {
-  toast('r ruleta · b bombo · e ejercicios · s sonido · m menú · esc cierra el menú',
+  toast('i temario I1 · r ruleta · b bombo · e ejercicios · s sonido · m menú · esc cierra el menú',
         { icono: '⌨️', ms: 5200 });
 }
 
