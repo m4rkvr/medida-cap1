@@ -87,6 +87,19 @@ un `probar*` o un `bundle*.js`, **falla el build** en vez de publicarlo. Ojo con
 el patrón si lo tocas: `content/pruebas.js` —las interrogaciones pasadas— es
 contenido y sí se publica.
 
+> **Cómo NO comprobar que algo no está publicado.** Cloudflare Pages sirve
+> `index.html` para cualquier ruta que no existe, así que
+> `curl -o /dev/null -w "%{http_code}" .../pruebas/prueba.js` devuelve **200** y
+> parece que el arnés está a la vista. No lo está: lo que llega es la portada.
+> Para saberlo de verdad hay que mirar el **contenido**, no el código de estado
+> — si el cuerpo es igual que el de `/`, el fichero no existe en el sitio.
+> (Ese mismo fallback es lo que hace que un enlace mal copiado caiga en la app
+> en vez de en un 404, que es lo que se quiere.)
+
+> **Y ojo al comprobar con scripts:** Cloudflare responde **403** a los agentes
+> de usuario por defecto de `urllib`/`requests`. `curl` pasa, un script de Python
+> sin `User-Agent` de navegador no. Un 403 ahí no es un fallo del sitio.
+
 Todo eso **sí está en el repositorio** —es parte del proyecto— pero no llega al
 sitio publicado. Importa porque el repositorio es privado y el sitio no lo es:
 sin ese filtro, `/pruebas/prueba_bombo.js` sería descargable por cualquiera que
