@@ -12,6 +12,12 @@ tenga exactamente la misma experiencia que el que lleva un mes usándola.
 
 Lo que hay dentro:
 
+- **🎯 Una app aparte solo para la Interrogación 1** (`/i1/`) — el mismo temario,
+  pero **ordenado por lo que de verdad cae**: reparte los 120 puntos de las dos
+  interrogaciones pasadas entre los items que hacen falta para resolverlas,
+  calcula lo que cuesta estudiar cada uno y los ordena por puntos esperados por
+  hora. Cinco pantallas y un plan por días. Tiene su propio
+  [README](i1/README.md).
 - **🎯 El temario de la Interrogación 1** (`#/i1`) — la sección de estudio para la
   prueba: los tres bloques del temario oficial, los **14 ejercicios de práctica**
   del PDF del profesor con lo que no está en el libro (por qué entra, cómo se te
@@ -367,8 +373,23 @@ casino-medida/
 │   ├── pruebas.js      las interrogaciones con la solución del profesor
 │   └── cards.js        las tarjetas de repaso
 ├── vendor/tex-svg.js   MathJax vendorizado (2,2 MB, para trabajar sin conexión)
-└── pruebas/            las seis suites + probar.command
+├── pruebas/            las siete suites + probar.command
+└── i1/                 la app corta de la Interrogación 1 — un sitio DENTRO
+    │                   de este: su propio index.html, servido en /i1/, pero
+    │                   importa js/, content/ y vendor/ de aquí arriba
+    ├── content/
+    │   ├── prediccion.js  la evidencia de las dos I1 pasadas, la apuesta y
+    │   │                  el ranking de los 14 items (lo único que opina)
+    │   ├── plantillas.js  los 12 moldes que se repiten en las pruebas
+    │   └── plan.js        los siete días, calculados de la fecha del examen
+    ├── js/views/       cinco vistas propias; el resto se reusa de ../js/views/
+    ├── css/app.css     solo lo que esta app añade
+    └── pruebas/        sus tres suites + probar.command
 ```
+
+`i1/` **no puede moverse de sitio ni publicarse por separado**: la mitad de sus
+módulos son `import`s relativos a `../js/` y `../content/`. Es a propósito — el
+contenido matemático existe una sola vez.
 
 El corazón es **`js/bombo.js`**. Todo el material —escalones, tarjetas, trucos,
 enunciados y problemas de prueba— se normaliza ahí a una misma forma de carta, y
@@ -391,11 +412,16 @@ sacado. Añadir un sexto material es escribir un normalizador más.
 Las rutas viejas (`/gambler`, `/repaso`, `/tienda`, `/stats`, `/nota`) redirigen
 o caen en la portada, para no romper enlaces que anden por ahí.
 
+`/i1/` **no es una ruta de esta app**: es otro documento, con su propio router y
+sus propios hashes (`/i1/#/i1`, `/i1/#/i1/plan`, `/i1/#/i1/pruebas`). Se llega
+desde el aviso de `#/i1` y desde el menú.
+
 ### Pruebas
 
-**Doble clic en `pruebas/probar.command`** (o `./pruebas/probar.command`).
+**Doble clic en `pruebas/probar.command`** (o `./pruebas/probar.command`). La app
+de la I1 tiene las suyas: `./i1/pruebas/probar.command`.
 
-Son seis suites que se ejecutan de verdad, sin navegador, usando JavaScriptCore
+Son siete suites que se ejecutan de verdad, sin navegador, usando JavaScriptCore
 (`osascript -l JavaScript`) porque en este Mac no hay Node:
 
 - `probar.py` — **contenido**: que las 5 secciones estén completas, que toda

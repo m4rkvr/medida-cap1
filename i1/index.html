@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Interrogación 1 · Teoría de la Medida</title>
+<meta name="description" content="Solo la Interrogación 1: el temario oficial ordenado por lo que de verdad cae, las dos interrogaciones pasadas con las soluciones del profesor, las plantillas repetibles y un plan de siete días.">
+<meta name="color-scheme" content="dark">
+<link rel="stylesheet" href="../css/base.css">
+<link rel="stylesheet" href="../css/notion.css">
+<link rel="stylesheet" href="../css/game.css">
+<link rel="stylesheet" href="../css/i1.css">
+<link rel="stylesheet" href="css/app.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎯</text></svg>">
+</head>
+<body>
+
+<div id="boot">
+  <div class="boot-chip">🎯</div>
+  <div class="boot-text">Repasando lo que entra…</div>
+</div>
+
+<header id="hud">
+  <button id="navToggle" class="hud-icon" title="Menú (m)">☰</button>
+
+  <a class="hud-brand" href="#/">
+    <span class="hud-brand-mark">🎯</span>
+    <span class="hud-brand-text"><em>Interrogación 1</em></span>
+  </a>
+
+  <div class="hud-spacer"></div>
+
+  <a class="hud-stat hud-cuenta" id="hudCuenta" href="#/i1/plan"
+     title="Lo que falta para la prueba · pulsa para ver el plan">
+    <span class="hud-stat-icon">⏳</span>
+    <span class="hud-stat-val" data-cuenta>—</span>
+    <span class="hud-stat-etq" data-cuenta-etq>para la I1</span>
+  </a>
+
+  <button id="muteBtn" class="hud-icon" title="Silenciar (s)">🔊</button>
+</header>
+
+<div id="app">
+  <nav id="sidebar" aria-label="Navegación de la Interrogación 1"></nav>
+  <div id="scrim"></div>
+  <main id="view" tabindex="-1"></main>
+</div>
+
+<div id="fxlayer" aria-hidden="true"></div>
+<div id="toasts" aria-live="polite"></div>
+
+<script>
+  /* Este bloque es COPIA LITERAL de ../index.html y tiene que
+     seguir siéndolo: content/pruebas.js y las secciones de teoría usan estas
+     macros a manos llenas (\R, \Ocal, \Ccal, \Fs…). Si falta, las soluciones
+     del profesor salen en crudo y no lo avisa ninguna prueba. */
+  window.MathJax = {
+    tex: {
+      inlineMath: [['$', '$']],
+      displayMath: [['$$', '$$']],
+      processEscapes: true,
+      macros: {
+        R: '\\mathbb{R}', N: '\\mathbb{N}', Q: '\\mathbb{Q}', Z: '\\mathbb{Z}',
+        me: 'm_*', ms: 'm_{*}', abs: ['\\left|#1\\right|', 1],
+        Ncal: '\\mathcal{N}', Ccal: '\\mathcal{C}', Ocal: '\\mathcal{O}',
+        Gd: 'G_\\delta', Fs: 'F_\\sigma'
+      }
+    },
+    svg: { fontCache: 'global', scale: 1.02 },
+    options: { enableMenu: false, renderActions: { addMenu: [] } },
+    startup: { typeset: false }
+  };
+</script>
+<script src="../vendor/tex-svg.js" id="MathJax-script" async></script>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>

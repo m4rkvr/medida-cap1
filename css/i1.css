@@ -790,3 +790,39 @@
 }
 
 .ej-extra-nota { margin: -6px 0 12px; font-size: 13px; line-height: 1.55; }
+
+/* ------------------------------------------------------------ puente a la app corta
+
+   Vive en `#/i1`, arriba del todo. No es un acceso más de `.i1-accesos`: sale
+   de este documento y entra en otro (`/i1/`), y por eso se ve distinto — un
+   acceso que parece hermano de los demás y te saca de la app engaña. */
+
+.i1-app-corta {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 16px 20px;
+  margin-bottom: 22px;
+  border: 1px solid var(--gold-deep);
+  border-radius: var(--radius);
+  background: linear-gradient(135deg, rgba(242,193,78,.10), rgba(242,193,78,.02));
+  text-decoration: none;
+  color: inherit;
+  transition: border-color .15s, transform .15s;
+}
+.i1-app-corta:hover { border-color: var(--gold); transform: translateY(-1px); }
+.i1-app-corta-ico { font-size: 30px; flex: 0 0 auto; }
+.i1-app-corta-txt { flex: 1 1 auto; display: flex; flex-direction: column; gap: 3px; }
+.i1-app-corta-txt b { font-size: 15.5px; color: var(--gold); }
+.i1-app-corta-txt span { font-size: 13.5px; color: var(--text-2); }
+.i1-app-corta-ir { flex: 0 0 auto; font-size: 13px; color: var(--gold); white-space: nowrap; }
+
+@media (max-width: 620px) {
+  .i1-app-corta { flex-wrap: wrap; }
+  .i1-app-corta-ir { width: 100%; text-align: right; }
+}
+
+/* El enlace del menú a la app corta. Lleva una raya a la izquierda para que se
+   note que no es una ruta más de esta app, sino la puerta a otra. */
+.side-link.i1-corta-link { border-left: 2px solid var(--gold-deep); }
+.side-link.i1-corta-link:hover { border-left-color: var(--gold); }

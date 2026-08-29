@@ -59,18 +59,33 @@ css/            tres hojas de estilo
 js/             el código
 content/        el capítulo: teoría, ejercicios, tarjetas, trucos, pruebas
 vendor/         MathJax
+i1/             la app corta de la Interrogación 1, que se sirve en /i1/
 .nojekyll       (ver más abajo — obligatorio en GitHub Pages)
 ```
+
+**`i1/` es un segundo sitio dentro del primero.** Tiene su propio `index.html` y
+sus propias rutas de hash, pero importa `../js/`, `../content/` y `../vendor/`,
+así que **no se puede desplegar por separado ni cambiarlo de carpeta**. Sube con
+el resto o no funciona. De ella, `build.sh` poda `i1/pruebas/`,
+`i1/start.command` y `i1/README.md`, igual que hace con los de la raíz.
 
 **No se publica** (`build.sh` lo deja fuera de `dist/`):
 
 ```
 pruebas/        las suites de prueba, solo sirven en tu Mac
+i1/pruebas/     las de la app corta, lo mismo
 start.command   el servidor local de desarrollo
+i1/start.command
 build.sh        este mismo script
 README.md       la documentación del proyecto
+i1/README.md
 DESPLIEGUE.md   este documento
 ```
+
+`build.sh` termina comprobándolo: si en `dist/` aparece una carpeta `pruebas/`,
+un `probar*` o un `bundle*.js`, **falla el build** en vez de publicarlo. Ojo con
+el patrón si lo tocas: `content/pruebas.js` —las interrogaciones pasadas— es
+contenido y sí se publica.
 
 Todo eso **sí está en el repositorio** —es parte del proyecto— pero no llega al
 sitio publicado. Importa porque el repositorio es privado y el sitio no lo es:
@@ -183,7 +198,9 @@ la versión buena.
 
 ```bash
 # editas lo que sea
-./pruebas/probar.command       # que las seis suites sigan en verde
+./pruebas/probar.command       # que las siete suites sigan en verde
+./i1/pruebas/probar.command    # y las tres de la app de la I1
+bash build.sh                  # que dist/ salga bien ANTES de subirlo
 git add -A
 git commit -m "Añado el ejercicio tal"
 git push
@@ -311,6 +328,9 @@ salen en los tres primeros puntos:
       `vendor/tex-svg.js` está subido y pesa ~2,2 MB.
 - [ ] **La ruleta gira.** `#/ruleta` → «Girar la ruleta» → sale una carta y se
       puede revelar.
+- [ ] **La app de la I1 abre.** `/i1/` carga, la cuenta atrás marca los días que
+      faltan y el temario sale ordenado por rendimiento. Desde `#/i1` en la app
+      grande, el aviso de arriba lleva ahí.
 - [ ] **El bombo compartido funciona.** Ve a `#/bombo`, marca un par de cosas,
       pulsa «Copiar enlace», pega el enlace en una pestaña nueva y comprueba que
       abre con la misma selección puesta. Es la única cosa que sobrevive a una

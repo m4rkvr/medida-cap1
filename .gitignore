@@ -7,8 +7,9 @@
 # vendor/ SÍ se versiona: MathJax va dentro a propósito, para que la página
 # funcione sin depender de ningún CDN (y para que la CSP no tenga que abrirse).
 
-# Empaquetados que generan las pruebas al vuelo
-pruebas/bundle*.js
+# Empaquetados que generan las pruebas al vuelo (los de aquí y los de i1/)
+**/pruebas/bundle*.js
+**/pruebas/_sintaxis.js
 
 # Lo que genera build.sh: se reconstruye en cada despliegue
 dist/

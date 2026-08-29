@@ -119,6 +119,10 @@ function pintarSidebar() {
         <span class="side-ico">📋</span>
         <span class="side-txt">Chuleta y errores</span>
       </a>
+      <a class="side-link i1-corta-link" href="i1/">
+        <span class="side-ico">🎯</span><span class="side-txt">Solo la I1 · por lo que cae</span>
+        <span class="side-badge soft">app</span>
+      </a>
     </div>
 
     <div class="side-group">

@@ -119,6 +119,19 @@ export function vistaI1(host) {
 
     <div data-examen></div>
 
+    <!-- El puente a la app corta. Va ARRIBA del todo y no al pie porque a
+         pocos días de la prueba es la respuesta más útil de esta pantalla:
+         aquí está todo lo que entra, allí está en qué orden atacarlo. -->
+    <a class="i1-app-corta" href="i1/">
+      <span class="i1-app-corta-ico">🎯</span>
+      <span class="i1-app-corta-txt">
+        <b>¿Poco tiempo? Hay una app solo para la I1</b>
+        <span>El mismo temario, pero ordenado por lo que de verdad cae en la
+          prueba, con lo que cuesta estudiar cada item y un plan por días.</span>
+      </span>
+      <span class="i1-app-corta-ir">Abrirla →</span>
+    </a>
+
     <nav class="i1-accesos">
       <a class="i1-acceso destacado" href="#/i1/repaso">
         <span class="i1-acceso-ico">🗂️</span>
